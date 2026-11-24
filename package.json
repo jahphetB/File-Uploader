@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "dev": "node --experimental-strip-types --watch --env-file=.env src/server.js",
     "start": "node --experimental-strip-types --env-file-if-exists=.env src/server.js",
     "db:check": "node --experimental-strip-types --env-file=.env scripts/checkDatabase.js"
@@ -23,9 +23,11 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.2",
     "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
+    "express-validator": "^7.3.2",
     "pg": "^8.23.1"
   },
   "type": "module",
