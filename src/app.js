@@ -1,6 +1,10 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import homeRouter from "./routes/homeRouter.js";
+import authRouter from "./routes/authRouter.js";
+import passport from "./config/passport.js";
+import { sessionMiddleware } from "./middleware/sessionMiddleware.js";
+import { requireSameOrigin } from "./middleware/requireSameOrigin.js";
 
 const app = express();
 
@@ -10,9 +14,33 @@ const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url));
 app.set("view engine", "ejs");
 app.set("views", viewsDirectory);
 
+app.use(requireSameOrigin);
+
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(publicDirectory));
 
+app.use(sessionMiddleware);
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use((req, res, next) => {
+	res.locals.currentUser = req.user ?? null;
+	next();
+});
+
+app.use("/", authRouter);
 app.use("/", homeRouter);
+
+app.use((error, req, res, next) => {
+	console.error("Request failed:", req.method, req.path, error);
+
+	if (res.headersSent) {
+		return next(error);
+	}
+
+	return res.status(500).type("text").send(
+		"Something went wrong. Please try again.",
+	);
+});
 
 export default app;

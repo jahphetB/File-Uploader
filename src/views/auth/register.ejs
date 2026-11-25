@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><%= title %></title>
+	</head>
+	<body class="app-body register-body">
+		<main class="auth-page register-page">
+			<h1 id="register-title" class="auth-title"><%= title %></h1>
+
+			<% if (created) { %>
+				<p id="register-success" class="form-success" role="status">
+					Your account has been created.
+				</p>
+			<% } %>
+
+			<% if (errors.length > 0) { %>
+				<ul id="register-errors" class="form-errors" role="alert">
+					<% errors.forEach((error) => { %>
+						<li id="register-<%= error.field %>-error" class="form-error">
+							<%= error.message %>
+						</li>
+					<% }); %>
+				</ul>
+			<% } %>
+
+			<form id="register-form" class="auth-form" action="/register" method="post" novalidate>
+				<div class="form-field register-email-field">
+					<label id="register-email-label" class="form-label" for="register-email">
+						Email
+					</label>
+					<input
+						id="register-email"
+						class="form-input"
+						type="email"
+						name="email"
+						value="<%= email %>"
+						autocomplete="username"
+						required
+					>
+				</div>
+
+				<div class="form-field register-password-field">
+					<label id="register-password-label" class="form-label" for="register-password">
+						Password
+					</label>
+					<input
+						id="register-password"
+						class="form-input"
+						type="password"
+						name="password"
+						minlength="6"
+						maxlength="128"
+						autocomplete="new-password"
+						aria-describedby="register-password-hint"
+						required
+					>
+					<p id="register-password-hint" class="form-hint">
+						Use 6–128 characters.
+					</p>
+				</div>
+
+				<div class="form-field register-confirm-password-field">
+					<label id="register-confirm-password-label" class="form-label" for="register-confirm-password">
+						Confirm password
+					</label>
+					<input
+						id="register-confirm-password"
+						class="form-input"
+						type="password"
+						name="confirmPassword"
+						minlength="6"
+						maxlength="128"
+						autocomplete="new-password"
+						required
+					>
+				</div>
+
+				<button id="register-submit" class="button button-primary" type="submit">
+					Create account
+				</button>
+			</form>
+
+			<a id="register-home-link" class="auth-link" href="/">Back to home</a>
+            <a id="register-login-link" class="auth-link" href="/login">
+                Log in
+            </a>
+		</main>
+	</body>
+</html>

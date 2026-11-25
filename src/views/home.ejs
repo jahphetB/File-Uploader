@@ -8,7 +8,26 @@
 	<body class="app-body">
 		<main class="home-main">
 			<h1 class="home-title"><%= title %></h1>
-			<p class="home-status">Your file uploader is running.</p>
+			<% if (currentUser) { %>
+                <p id="home-account" class="home-status">
+                    Signed in as <%= currentUser.email %>
+                </p>
+
+                <form id="home-logout-form" class="auth-actions" action="/logout" method="post">
+                    <button id="home-logout-button" class="button" type="submit">
+                        Log out
+                    </button>
+                </form>
+            <% } else { %>
+                <nav id="home-auth-links" class="auth-links" aria-label="Account navigation">
+                    <a id="home-register-link" class="home-link" href="/register">
+                        Create an account
+                    </a>
+                    <a id="home-login-link" class="home-link" href="/login">
+                        Log in
+                    </a>
+                </nav>
+            <% } %>
 		</main>
 	</body>
 </html>
