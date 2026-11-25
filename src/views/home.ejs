@@ -13,6 +13,10 @@
                     Signed in as <%= currentUser.email %>
                 </p>
 
+                <a id="home-files-link" class="home-link" href="/files">
+                    My files
+                </a>
+
                 <form id="home-logout-form" class="auth-actions" action="/logout" method="post">
                     <button id="home-logout-button" class="button" type="submit">
                         Log out

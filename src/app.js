@@ -5,6 +5,7 @@ import authRouter from "./routes/authRouter.js";
 import passport from "./config/passport.js";
 import { sessionMiddleware } from "./middleware/sessionMiddleware.js";
 import { requireSameOrigin } from "./middleware/requireSameOrigin.js";
+import fileRouter from "./routes/fileRouter.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use((req, res, next) => {
 
 app.use("/", authRouter);
 app.use("/", homeRouter);
+app.use("/files", fileRouter);
 
 app.use((error, req, res, next) => {
 	console.error("Request failed:", req.method, req.path, error);
