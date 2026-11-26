@@ -16,6 +16,7 @@ model User {
 	createdAt DateTime @default(now())
 	updatedAt DateTime @updatedAt
     files File[]
+    folders Folder[]
 }
 
 model Session {
@@ -38,4 +39,15 @@ model File {
 	owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
 
 	@@index([ownerId, createdAt])
+}
+
+model Folder {
+	id String @id @default(uuid()) @db.Uuid
+	name String @db.VarChar(80)
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+	ownerId String @db.Uuid
+	owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+	@@index([ownerId, name])
 }

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><%= title %></title>
+	</head>
+	<body id="folders-body" class="app-body folders-body">
+		<main id="folders-main" class="folders-page">
+			<h1 id="folders-title" class="page-title"><%= title %></h1>
+
+			<section id="folder-create-section" class="folder-create-section" aria-labelledby="folder-create-title">
+				<h2 id="folder-create-title" class="section-title">Create a folder</h2>
+
+				<% if (error) { %>
+					<p id="folder-create-error" class="form-error" role="alert">
+						<%= error %>
+					</p>
+				<% } %>
+
+				<form id="folder-create-form" class="folder-form" action="/folders" method="post" novalidate>
+					<div id="folder-name-field" class="form-field">
+						<label id="folder-name-label" class="form-label" for="folder-name">
+							Folder name
+						</label>
+
+						<input
+							id="folder-name"
+							class="form-input"
+							type="text"
+							name="name"
+							value="<%= name %>"
+							maxlength="80"
+							aria-describedby="folder-name-hint"
+							required
+						>
+
+						<p id="folder-name-hint" class="form-hint">
+							Use 1–80 characters.
+						</p>
+					</div>
+
+					<button id="folder-create-submit" class="button button-primary" type="submit">
+						Create folder
+					</button>
+				</form>
+			</section>
+
+			<section id="folder-list-section" class="folder-list-section" aria-labelledby="folder-list-title">
+				<h2 id="folder-list-title" class="section-title">Your folders</h2>
+
+				<% if (folders.length === 0) { %>
+					<p id="folders-empty" class="empty-state">
+						You haven't created any folders yet.
+					</p>
+				<% } else { %>
+					<ul id="folder-list" class="folder-list">
+						<% folders.forEach((folder) => { %>
+							<li id="folder-item-<%= folder.id %>" class="folder-item">
+								<a
+									id="folder-link-<%= folder.id %>"
+									class="folder-link"
+									href="/folders/<%= folder.id %>"
+								>
+									<%= folder.name %>
+								</a>
+							</li>
+						<% }); %>
+					</ul>
+				<% } %>
+			</section>
+
+			<a id="folders-files-link" class="page-link" href="/files">My files</a>
+		</main>
+	</body>
+</html>
