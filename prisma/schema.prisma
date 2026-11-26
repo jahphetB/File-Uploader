@@ -32,6 +32,9 @@ model File {
 	id String @id @default(uuid()) @db.Uuid
 	originalName String
 	storageKey String @unique
+	storageProvider StorageProvider @default(LOCAL)
+	storageBucket String?
+	storageUrl String?
 	mimeType String
 	size Int
 	createdAt DateTime @default(now())
@@ -42,6 +45,11 @@ model File {
 
 	@@index([ownerId, createdAt])
 	@@index([ownerId, folderId, createdAt])
+}
+
+enum StorageProvider {
+	LOCAL
+	SUPABASE
 }
 
 model Folder {

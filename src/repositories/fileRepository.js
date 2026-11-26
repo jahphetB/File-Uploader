@@ -7,6 +7,9 @@ export function createFile({
 	mimeType,
 	size,
 	folderId = null,
+	storageProvider = "LOCAL",
+	storageBucket = null,
+	storageUrl = null,
 }) {
 	return prisma.file.create({
 		data: {
@@ -14,6 +17,9 @@ export function createFile({
 			...(folderId ? { folder: { connect: { id: folderId, ownerId } } } : {}),
 			originalName,
 			storageKey,
+			storageProvider,
+			storageBucket,
+			storageUrl,
 			mimeType,
 			size,
 		},
@@ -45,7 +51,13 @@ export function findFileByIdAndOwner({ fileId, ownerId }) {
 			size: true,
 			createdAt: true,
 			storageKey: true,
+			storageProvider: true,
+			storageBucket: true,
 			folder: { select: { id: true, name: true } },
 		},
 	});
+}
+
+export function findFileByStorageKey(storageKey) {
+	return prisma.file.findUnique({ where: { storageKey } });
 }

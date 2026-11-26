@@ -1,5 +1,6 @@
 import multer from "multer";
 import { uploadDirectory } from "../config/storage.js";
+import { createCloudDownload } from "../services/cloudStorageService.js";
 import {
 	ACCEPTED_EXTENSIONS,
 	MAX_FILE_SIZE,
@@ -35,8 +36,13 @@ export function showFile(req, res) {
 	});
 }
 
-export function downloadFile(req, res, next) {
+export async function downloadFile(req, res, next) {
 	const file = req.ownedFile;
+	if (file.storageProvider === "SUPABASE") {
+		const url = await createCloudDownload(file);
+		res.set("Referrer-Policy", "no-referrer");
+		return res.redirect(303, url);
+	}
 	return res.download(file.storageKey, file.originalName, {
 		root: uploadDirectory,
 		dotfiles: "deny",

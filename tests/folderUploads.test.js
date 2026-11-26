@@ -12,6 +12,7 @@ test("folder operations, upload routes and failure cleanup", {
 	process.env.APP_ORIGIN = "http://localhost:3000";
 	process.env.SESSION_SECRET = randomUUID();
 	process.env.NODE_ENV = "test";
+	process.env.STORAGE_PROVIDER = "local";
 
 	const { PrismaSessionStore } = await import("@quixo3/prisma-session-store");
 	// Session expiration scheduling is outside the scope of these route tests.
