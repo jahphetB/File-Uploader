@@ -61,6 +61,16 @@ node --experimental-strip-types --test --test-concurrency=1
 
 Cloud tests use the installed Supabase SDK with mocked HTTP responses. Live bucket privacy, credentials, signed URL expiry and file persistence require verification against the configured project.
 
+To verify real Storage through the application routes, use the configured private bucket and a local PostgreSQL database.
+
+```powershell
+npm.cmd run storage:verify
+```
+
+This command creates two temporary accounts, uploads small TXT files at the root and inside a folder, checks exact downloaded bytes and attachment filenames, tests anonymous and cross-user access, forces a metadata-save failure to check cleanup, deletes a populated folder, and waits for a signed URL to expire. It removes the temporary accounts, sessions and objects afterward. It runs cloud mode within the verification process. Failures are reported with safe identifiers, and a cleanup failure includes the temporary owner IDs for recovery.
+
+The configured private Supabase bucket passed this live verification, including rejection of an expired signed URL and a successful fresh download. Existing local files still require the transition described above. Public application deployment and persistence across redeployment require further verification.
+
 ## Deployment status
 
 Public deployment is pending. The production provider, database connection and origin need configuration and live verification. The verified public URL will be placed directly below this README's title after deployment.

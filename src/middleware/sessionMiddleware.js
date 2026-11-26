@@ -17,17 +17,19 @@ export const SESSION_COOKIE_OPTIONS = {
 	secure: process.env.NODE_ENV === "production",
 };
 
+export const sessionStore = new PrismaSessionStore(prisma, {
+	checkPeriod: 2 * 60 * 1000,
+	dbRecordIdIsSessionId: true,
+});
+
 export const sessionMiddleware = session({
 	name: SESSION_COOKIE_NAME,
 	secret: sessionSecret,
 	resave: false,
 	saveUninitialized: false,
-	store: new PrismaSessionStore(prisma, {
-		checkPeriod: 2 * 60 * 1000,
-		dbRecordIdIsSessionId: true,
-	}),
+	store: sessionStore,
 	cookie: {
-        ...SESSION_COOKIE_OPTIONS,
-        maxAge: 24 * 60 * 60 * 1000,
-    },
+		...SESSION_COOKIE_OPTIONS,
+		maxAge: 24 * 60 * 60 * 1000,
+	},
 });
