@@ -8,9 +8,18 @@
 	<body id="folder-body" class="app-body folder-body">
 		<main id="folder-main" class="folder-page">
 			<h1 id="folder-title" class="page-title"><%= folder.name %></h1>
+			<a id="folder-rename-link" class="page-link" href="/folders/<%= folder.id %>/edit">Rename folder</a>
 
 			<%- include("../files/upload-form") %>
 			<%- include("../files/list") %>
+
+			<section id="folder-delete-section" class="folder-actions" aria-labelledby="folder-delete-title">
+				<h2 id="folder-delete-title" class="section-title">Delete folder</h2>
+				<p id="folder-delete-hint" class="form-hint">Files in this folder will be kept in My files as Unfiled.</p>
+				<form id="folder-delete-form" class="folder-delete-form" action="/folders/<%= folder.id %>/delete" method="post">
+					<button id="folder-delete-submit" class="button" type="submit" aria-describedby="folder-delete-hint">Delete folder</button>
+				</form>
+			</section>
 
 			<a id="folder-files-link" class="page-link" href="/files">All my files</a>
 

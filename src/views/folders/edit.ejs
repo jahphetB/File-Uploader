@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><%= title %></title>
+	</head>
+	<body id="folder-edit-body" class="app-body folder-body">
+		<main id="folder-edit-main" class="folder-page">
+			<h1 id="folder-edit-title" class="page-title">Rename folder</h1>
+			<% if (error) { %>
+				<p id="folder-rename-error" class="form-error" role="alert"><%= error %></p>
+			<% } %>
+			<form id="folder-rename-form" class="folder-form" action="/folders/<%= folder.id %>/rename" method="post">
+				<div id="folder-rename-field" class="form-field">
+					<label id="folder-rename-label" class="form-label" for="folder-rename-name">Folder name</label>
+					<input id="folder-rename-name" class="form-input" type="text" name="name" value="<%= name %>" maxlength="80" aria-describedby="folder-rename-hint" required>
+					<p id="folder-rename-hint" class="form-hint">Use 1–80 characters.</p>
+				</div>
+				<button id="folder-rename-submit" class="button button-primary" type="submit">Save name</button>
+			</form>
+			<a id="folder-rename-cancel" class="page-link" href="/folders/<%= folder.id %>">Back to folder</a>
+		</main>
+	</body>
+</html>

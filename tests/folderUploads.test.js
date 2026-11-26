@@ -5,7 +5,7 @@ import { access, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import test from "node:test";
 
 // Supply a migrated, disposable database. The regular test command skips this suite.
-test("folder upload routes and failure cleanup", {
+test("folder operations, upload routes and failure cleanup", {
 	skip: !process.env.TEST_DATABASE_URL,
 }, async (t) => {
 	process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
@@ -20,6 +20,7 @@ test("folder upload routes and failure cleanup", {
 	const { prisma } = await import("../src/db/prisma.js");
 	const { hashPassword } = await import("../src/services/passwordService.js");
 	const { saveUploadedFile } = await import("../src/services/fileService.js");
+	const { deleteUserFolder } = await import("../src/services/folderService.js");
 	const uploads = new URL("../uploads/", import.meta.url);
 	const before = (await readdir(uploads)).sort();
 	const users = [];
@@ -134,6 +135,96 @@ test("folder upload routes and failure cleanup", {
 				await assert.rejects(access(path), { code: "ENOENT" });
 			}
 			assert.deepEqual(await inventory(), initial);
+		});
+
+		await t.test("rename validates names, preserves files and updates folder labels", async () => {
+			const edit = await request(`${folderPath}/edit`, { cookie: cookies[0] });
+			assert.equal(edit.status, 200);
+			assert.match(await edit.text(), /value="Documents"/);
+			for (const name of ["   ", "x".repeat(81), "a\u0000b"]) {
+				const response = await request(`${folderPath}/rename`, {
+					cookie: cookies[0], body: new URLSearchParams({ name }),
+				});
+				assert.equal(response.status, 400);
+				assert.match(await response.text(), /id="folder-rename-error"/);
+				assert.equal((await prisma.folder.findUnique({ where: { id: folderId } })).name, "Documents");
+			}
+			for (const name of ["x".repeat(80), " Reports "]) {
+				const response = await request(`${folderPath}/rename`, {
+					cookie: cookies[0], body: new URLSearchParams({ name }),
+				});
+				assert.equal(response.status, 303);
+				assert.equal(response.headers.get("location"), folderPath);
+				assert.equal((await prisma.folder.findUnique({ where: { id: folderId } })).name, name.trim());
+			}
+			const all = await (await request("/files", { cookie: cookies[0] })).text();
+			assert.match(all, /Reports/);
+			assert.match(all, /folder\.txt/);
+			assert.match(await (await request("/folders", { cookie: cookies[0] })).text(), /Reports/);
+		});
+
+		await t.test("rename and delete reject anonymous, foreign and invalid targets", async () => {
+			for (const action of ["rename", "delete"]) {
+				assert.equal((await request(`${folderPath}/${action}`, { body: new URLSearchParams({ name: "Changed" }) })).status, 303);
+				assert.equal((await request(`${folderPath}/${action}`, {
+					cookie: cookies[0], body: new URLSearchParams({ name: "Changed" }), origin: "https://untrusted.example",
+				})).status, 403);
+			}
+			for (const path of [folderPath, `/folders/${randomUUID()}`, "/folders/invalid"]) {
+				for (const action of ["edit", "rename", "delete"]) {
+					const response = await request(`${path}/${action}`, {
+					cookie: cookies[1],
+					body: action === "edit" ? undefined : new URLSearchParams({ name: "Changed" }),
+				});
+					assert.equal(response.status, 404);
+					assert.equal(await response.text(), "Folder not found.");
+				}
+			}
+			assert.equal((await prisma.folder.findUnique({ where: { id: folderId } })).name, "Reports");
+		});
+
+		await t.test("deleting a populated folder keeps its records and bytes as Unfiled", async () => {
+			const files = await prisma.file.findMany({ where: { folderId } });
+			const response = await request(`${folderPath}/delete`, {
+				cookie: cookies[0], body: new URLSearchParams(),
+			});
+			assert.equal(response.status, 303);
+			assert.equal(response.headers.get("location"), "/folders");
+			assert.equal(await prisma.folder.findUnique({ where: { id: folderId } }), null);
+			for (const file of files) {
+				assert.deepEqual(await prisma.file.findUnique({ where: { id: file.id } }), { ...file, folderId: null });
+				assert.equal(await readFile(new URL(file.storageKey, uploads), "utf8"), "folder contents");
+			}
+			const html = await (await request("/files", { cookie: cookies[0] })).text();
+			assert.match(html, /folder\.txt/);
+			assert.match(html, /Unfiled/);
+			assert.doesNotMatch(html, /Reports/);
+			assert.equal((await request(folderPath, { cookie: cookies[0] })).status, 404);
+			assert.equal((await request(`${folderPath}/delete`, { cookie: cookies[0], body: new URLSearchParams() })).status, 404);
+		});
+
+		await t.test("concurrent upload and deletion leave each stored file consistent", async () => {
+			for (let attempt = 0; attempt < 3; attempt++) {
+				const folder = await prisma.folder.create({ data: { name: "Concurrent", ownerId: users[0].id } });
+				const key = randomUUID();
+				const path = new URL(key, uploads);
+				await writeFile(path, "concurrent");
+				const [upload, deletion] = await Promise.allSettled([
+					saveUploadedFile(users[0].id, { originalname: "concurrent.txt", filename: key, path, mimetype: "text/plain", size: 10 }, folder.id),
+					deleteUserFolder({ ownerId: users[0].id, folderId: folder.id }),
+				]);
+				assert.equal(deletion.status, "fulfilled");
+				assert.equal(deletion.value, true);
+				const file = await prisma.file.findUnique({ where: { storageKey: key } });
+				if (upload.status === "fulfilled") {
+					assert.equal(file.folderId, null);
+					assert.equal(await readFile(path, "utf8"), "concurrent");
+				} else {
+					assert.ok(["P2025", "P2003"].includes(upload.reason.code));
+					assert.equal(file, null);
+					await assert.rejects(access(path), { code: "ENOENT" });
+				}
+			}
 		});
 	} finally {
 		await new Promise((resolve) => server.close(resolve));

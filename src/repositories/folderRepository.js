@@ -36,3 +36,32 @@ export function findFolderByIdAndOwner({ folderId, ownerId }) {
 		},
 	});
 }
+
+export async function renameFolderByIdAndOwner({ folderId, ownerId, name }) {
+	const result = await prisma.folder.updateMany({
+		where: { id: folderId, ownerId },
+		data: { name },
+	});
+	return result.count === 1;
+}
+
+export function deleteFolderByIdAndOwner({ folderId, ownerId }) {
+	return prisma.$transaction(async (transaction) => {
+		// Block new file references until detaching files and deleting the folder commit.
+		const folders = await transaction.$queryRaw`
+			SELECT "id" FROM "Folder"
+			WHERE "id" = ${folderId}::uuid AND "ownerId" = ${ownerId}::uuid
+			FOR UPDATE
+		`;
+		if (folders.length === 0) {
+			return false;
+		}
+
+		await transaction.file.updateMany({
+			where: { folderId, ownerId },
+			data: { folderId: null },
+		});
+		await transaction.folder.delete({ where: { id: folderId, ownerId } });
+		return true;
+	});
+}
