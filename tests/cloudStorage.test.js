@@ -149,6 +149,26 @@ test("cloud uploads, authorized signing and failure recovery", {
 			assert.ok(!html.includes(row.storageKey));
 		});
 
+		await t.test("cloud preview returns owned bytes without generating a signed URL", async () => {
+			const row = await prisma.file.findFirst({ where: { ownerId: users[0].id } });
+			const signsBefore = signed.length;
+			const preview = await request(`/files/${row.id}/preview`, cookies[0]);
+			assert.equal(preview.status, 200);
+			assert.equal(preview.headers.get("cache-control"), "no-store");
+			assert.equal(preview.headers.get("content-type"), "application/octet-stream");
+			assert.deepEqual(Buffer.from(await preview.arrayBuffer()), objects.get(row.storageKey));
+			assert.equal((await request(`/files/${row.id}/preview`, cookies[1])).status, 404);
+			assert.equal((await request(`/files/${row.id}/preview`)).status, 303);
+			assert.equal(signed.length, signsBefore);
+			const contents = objects.get(row.storageKey);
+			objects.delete(row.storageKey);
+			try {
+				assert.equal((await request(`/files/${row.id}/preview`, cookies[0])).status, 404);
+			} finally {
+				objects.set(row.storageKey, contents);
+			}
+		});
+
 		await t.test("old local uploads still download when cloud mode is enabled", async () => {
 			const key = randomUUID();
 			await writeFile(new URL(key, uploads), "legacy bytes");

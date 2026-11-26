@@ -2,18 +2,8 @@ import multer from "multer";
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
 import { uploadDirectory } from "../config/storage.js";
-
-export const MAX_FILE_SIZE = 10_000_000;
-
-const allowedTypes = new Map([
-	[".pdf", "application/pdf"],
-	[".jpg", "image/jpeg"],
-	[".jpeg", "image/jpeg"],
-	[".png", "image/png"],
-	[".txt", "text/plain"],
-]);
-
-export const ACCEPTED_EXTENSIONS = [...allowedTypes.keys()].join(",");
+import { ALLOWED_FILE_TYPES, MAX_FILE_SIZE } from "../config/fileTypes.js";
+export { MAX_FILE_SIZE, ACCEPTED_EXTENSIONS } from "../config/fileTypes.js";
 
 export const upload = multer({
 	storage: multer.diskStorage({
@@ -33,7 +23,7 @@ export const upload = multer({
 
 	fileFilter(req, file, callback) {
 		const extension = extname(file.originalname).toLowerCase();
-		const expectedType = allowedTypes.get(extension);
+		const expectedType = ALLOWED_FILE_TYPES.get(extension);
 
 		if (!expectedType || expectedType !== file.mimetype) {
 			const error = new Error(

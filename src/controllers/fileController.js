@@ -1,5 +1,6 @@
 import multer from "multer";
 import { uploadDirectory } from "../config/storage.js";
+import { PREVIEW_TYPES } from "../config/fileTypes.js";
 import { createCloudDownload } from "../services/cloudStorageService.js";
 import {
 	ACCEPTED_EXTENSIONS,
@@ -8,6 +9,7 @@ import {
 import {
 	listUserFiles,
 	saveUploadedFile,
+	getFilePreview,
 } from "../services/fileService.js";
 
 async function renderFiles(req, res, { status = 200, error = null } = {}) {
@@ -22,6 +24,8 @@ async function renderFiles(req, res, { status = 200, error = null } = {}) {
 		error,
 		acceptedExtensions: ACCEPTED_EXTENSIONS,
 		maxFileSizeMb: MAX_FILE_SIZE / 1_000_000,
+		previewTypes: PREVIEW_TYPES,
+		maxPreviewSize: MAX_FILE_SIZE,
 	});
 }
 
@@ -33,7 +37,28 @@ export function showFile(req, res) {
 	return res.render("files/show", {
 		title: req.ownedFile.originalName,
 		file: req.ownedFile,
+		previewTypes: PREVIEW_TYPES,
+		maxPreviewSize: MAX_FILE_SIZE,
 	});
+}
+
+export async function previewFile(req, res, next) {
+	try {
+		const contents = await getFilePreview(req.ownedFile);
+		res.set({
+			"Content-Type": "application/octet-stream",
+			"Content-Disposition": "attachment",
+			"X-Content-Type-Options": "nosniff",
+			"Content-Security-Policy": "sandbox; default-src 'none'",
+			"Cross-Origin-Resource-Policy": "same-origin",
+		});
+		return res.send(contents);
+	} catch (error) {
+		if ([404, 413, 415].includes(error.status)) {
+			return res.status(error.status).type("text").send(error.message);
+		}
+		return next(error);
+	}
 }
 
 export async function downloadFile(req, res, next) {

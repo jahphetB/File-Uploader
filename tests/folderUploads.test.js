@@ -99,7 +99,16 @@ test("folder operations, upload routes and failure cleanup", {
 				assert.ok(html.includes(`${file.size} bytes`));
 				assert.ok(html.includes(file.createdAt.toISOString()));
 				assert.ok(html.includes(`/files/${file.id}/download`));
+				assert.ok(html.includes(`/files/${file.id}/preview`));
 				assert.ok(!html.includes(file.storageKey));
+				const preview = await request(`/files/${file.id}/preview`, { cookie: cookies[0] });
+				assert.equal(preview.status, 200);
+				assert.equal(preview.headers.get("cache-control"), "no-store");
+				assert.equal(preview.headers.get("content-type"), "application/octet-stream");
+				assert.equal(preview.headers.get("content-disposition"), "attachment");
+				assert.equal(preview.headers.get("x-content-type-options"), "nosniff");
+				assert.equal(preview.headers.get("content-security-policy"), "sandbox; default-src 'none'");
+				assert.deepEqual(Buffer.from(await preview.arrayBuffer()), await readFile(new URL(file.storageKey, uploads)));
 				const download = await request(`/files/${file.id}/download`, { cookie: cookies[0] });
 				assert.equal(download.status, 200);
 				assert.ok([
@@ -117,7 +126,7 @@ test("folder operations, upload routes and failure cleanup", {
 
 		await t.test("file details and downloads reject direct anonymous and cross-user requests", async () => {
 			const file = await prisma.file.findFirst({ where: { ownerId: users[0].id } });
-			for (const suffix of ["", "/download"]) {
+			for (const suffix of ["", "/download", "/preview"]) {
 				const anonymous = await request(`/files/${file.id}${suffix}`);
 				assert.equal(anonymous.status, 303);
 				assert.equal(anonymous.headers.get("location"), "/login");
@@ -142,8 +151,26 @@ test("folder operations, upload routes and failure cleanup", {
 				const download = await request(`/files/${file.id}/download`, { cookie: cookies[0] });
 				assert.equal(download.status, 404);
 				assert.equal(await download.text(), "File not found.");
+				const preview = await request(`/files/${file.id}/preview`, { cookie: cookies[0] });
+				assert.equal(preview.status, 404);
+				assert.equal(await preview.text(), "File not found.");
 			} finally {
 				await prisma.file.delete({ where: { id: file.id } });
+			}
+		});
+
+		await t.test("preview rejects unsupported types, oversized records and unsafe local keys", async () => {
+			for (const [originalName, mimeType, size, storageKey, status] of [
+				["unsafe.html", "text/html", 10, randomUUID(), 415],
+				["large.txt", "text/plain", 10_000_001, randomUUID(), 413],
+				["path.txt", "text/plain", 10, "../package.json", 404],
+			]) {
+				const file = await prisma.file.create({ data: { ownerId: users[0].id, originalName, mimeType, size, storageKey } });
+				try {
+					assert.equal((await request(`/files/${file.id}/preview`, { cookie: cookies[0] })).status, status);
+				} finally {
+					await prisma.file.delete({ where: { id: file.id } });
+				}
 			}
 		});
 

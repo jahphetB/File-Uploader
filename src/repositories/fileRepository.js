@@ -50,6 +50,7 @@ export function findFileByIdAndOwner({ fileId, ownerId }) {
 			originalName: true,
 			size: true,
 			createdAt: true,
+			mimeType: true,
 			storageKey: true,
 			storageProvider: true,
 			storageBucket: true,

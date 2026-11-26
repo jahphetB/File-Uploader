@@ -7,6 +7,7 @@ import {
 	showFiles,
 	showFile,
 	downloadFile,
+	previewFile,
 	submitUpload,
 	handleUploadError,
 } from "../controllers/fileController.js";
@@ -18,6 +19,7 @@ fileRouter.use(requireAuth);
 fileRouter.get("/", showFiles);
 fileRouter.get("/:fileId", fileIdValidators, requireOwnedFile, showFile);
 fileRouter.get("/:fileId/download", fileIdValidators, requireOwnedFile, downloadFile);
+fileRouter.get("/:fileId/preview", fileIdValidators, requireOwnedFile, previewFile);
 fileRouter.post("/", upload.single("file"), submitUpload);
 
 fileRouter.use(handleUploadError);

@@ -1,6 +1,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><%= title %></title>
+<title><%= title === "Cloud Storage" ? title : `${title} | Cloud Storage` %></title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,3 +9,5 @@
 <link rel="stylesheet" href="/styles/navigation.css">
 <link rel="stylesheet" href="/styles/forms.css">
 <link rel="stylesheet" href="/styles/storage.css">
+<link rel="stylesheet" href="/styles/preview.css">
+<script type="module" src="/scripts/filePreview.js"></script>
