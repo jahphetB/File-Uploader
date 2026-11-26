@@ -43,7 +43,19 @@ Uploads remain limited to one file and 10,000,000 bytes. Type validation checks 
 
 The cloud migration labels existing rows `LOCAL`. These files keep their original keys and continue downloading from `uploads/`, including when new uploads use Supabase. Retain the local database and `uploads/` until transition verification is complete.
 
-The next transition checkpoint will inventory local files, copy each to the private bucket, compare the downloaded bytes, then switch that file's database location. It will preserve file IDs, owners, folders, names and timestamps, support reruns, and retain local originals through verification. Complete that transition before deploying to an ephemeral filesystem.
+Use the transition command to inventory local files, apply the copies, and verify migrated objects against the retained originals.
+
+```powershell
+npm.cmd run storage:migrate
+npm.cmd run storage:migrate -- --apply
+npm.cmd run storage:migrate -- --verify
+```
+
+The inventory checks every source file's path and recorded size before changing any location. Applying copies each file to a stable private object key, downloads and compares its bytes, then conditionally updates its database location. It preserves IDs, owners, folders, names, MIME types, sizes and upload times. The original local files are retained. Complete this transition before deploying to an ephemeral filesystem.
+
+If a run stops after copying an object, a rerun verifies and reuses that destination. Concurrent runs share the same destination and a conditional database update. A mismatched cloud copy stops the transition for that file and requires investigation. Previously completed files stay migrated. The `--verify` command derives the retained original key from the reserved `ownerId/migrated/originalKey` object path and compares all migrated copies again. Keep the local originals available when using this verification command.
+
+The initial four local files were migrated and their downloaded bytes compared with the retained originals. Their metadata was preserved, and a second apply run found zero local records to migrate.
 
 ## Checks
 
@@ -67,9 +79,9 @@ To verify real Storage through the application routes, use the configured privat
 npm.cmd run storage:verify
 ```
 
-This command creates two temporary accounts, uploads small TXT files at the root and inside a folder, checks exact downloaded bytes and attachment filenames, tests anonymous and cross-user access, forces a metadata-save failure to check cleanup, deletes a populated folder, and waits for a signed URL to expire. It removes the temporary accounts, sessions and objects afterward. It runs cloud mode within the verification process. Failures are reported with safe identifiers, and a cleanup failure includes the temporary owner IDs for recovery.
+This command creates two temporary accounts, uploads small TXT files at the root and inside a folder, migrates a temporary local file and downloads it through its original ID, checks exact downloaded bytes and attachment filenames, tests anonymous and cross-user access, forces a metadata-save failure to check cleanup, deletes a populated folder, and waits for a signed URL to expire. It removes the temporary accounts, sessions and objects afterward. It runs cloud mode within the verification process. Failures are reported with safe identifiers, and a cleanup failure includes the temporary owner IDs for recovery.
 
-The configured private Supabase bucket passed this live verification, including rejection of an expired signed URL and a successful fresh download. Existing local files still require the transition described above. Public application deployment and persistence across redeployment require further verification.
+The configured private Supabase bucket passed live verification, including rejection of an expired signed URL and a successful fresh download. Public application deployment and persistence across redeployment require further verification.
 
 ## Deployment status
 

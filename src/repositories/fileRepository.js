@@ -53,6 +53,7 @@ export function findFileByIdAndOwner({ fileId, ownerId }) {
 			storageKey: true,
 			storageProvider: true,
 			storageBucket: true,
+			storageUrl: true,
 			folder: { select: { id: true, name: true } },
 		},
 	});
@@ -60,4 +61,30 @@ export function findFileByIdAndOwner({ fileId, ownerId }) {
 
 export function findFileByStorageKey(storageKey) {
 	return prisma.file.findUnique({ where: { storageKey } });
+}
+
+export function findLocalFiles() {
+	return prisma.file.findMany({ where: { storageProvider: "LOCAL" }, orderBy: { id: "asc" } });
+}
+
+export function findMigratedFiles() {
+	return prisma.file.findMany({
+		where: { storageProvider: "SUPABASE", storageKey: { contains: "/migrated/" } },
+		orderBy: { id: "asc" },
+	});
+}
+
+export async function switchFileToCloud(file, location) {
+	const result = await prisma.file.updateMany({
+		where: {
+			id: file.id,
+			ownerId: file.ownerId,
+			storageProvider: "LOCAL",
+			storageKey: file.storageKey,
+			size: file.size,
+			mimeType: file.mimeType,
+		},
+		data: location,
+	});
+	return result.count === 1;
 }

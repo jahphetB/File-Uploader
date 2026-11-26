@@ -52,6 +52,16 @@ export async function removeCloudFile({ bucket, key }) {
 	if (error) throw storageError("cleanup", error);
 }
 
+export async function downloadCloudFile({ bucket, key, allowMissing = false }) {
+	const target = await privateBucket(bucket);
+	const { data, error } = await target.download(key, {}, { cache: "no-store" });
+	if (error) {
+		if (allowMissing && error.code === "NoSuchKey") return null;
+		throw storageError("verification download", error);
+	}
+	return Buffer.from(await data.arrayBuffer());
+}
+
 export async function createCloudDownload(file) {
 	const target = await privateBucket(file.storageBucket);
 	const { data, error } = await target.createSignedUrl(file.storageKey, DOWNLOAD_URL_LIFETIME_SECONDS, {

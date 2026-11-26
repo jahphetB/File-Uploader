@@ -23,6 +23,7 @@ const { prisma } = await import("../src/db/prisma.js");
 const { sessionStore } = await import("../src/middleware/sessionMiddleware.js");
 const { saveUploadedFile } = await import("../src/services/fileService.js");
 const { checkCloudStorage } = await import("../src/services/cloudStorageService.js");
+const { migrateLocalFile, verifyMigratedFile } = await import("../src/services/storageMigrationService.js");
 const emails = [0, 1].map(() => `storage-verification-${randomUUID()}@example.invalid`);
 const users = [];
 const cookies = [];
@@ -46,7 +47,13 @@ const uploadForm = (name) => {
 async function objectsFor(ownerId) {
 	const { data, error } = await supabase.storage.from(bucket).list(ownerId, { limit: 100 });
 	assert.equal(error, null);
-	return data.map((object) => `${ownerId}/${object.name}`).sort();
+	const keys = [];
+	for (const object of data) {
+		const path = `${ownerId}/${object.name}`;
+		if (object.id === null) keys.push(...await objectsFor(path));
+		else keys.push(path);
+	}
+	return keys.sort();
 }
 async function downloadFromApp(file, cookie) {
 	const response = await request(`/files/${file.id}/download`, { cookie });
@@ -136,6 +143,26 @@ try {
 	assert.equal((await request(`${folderPath}/files`, { cookie: cookies[1], body: uploadForm("foreign.txt") })).status, 404);
 	assert.deepEqual(await objectsFor(users[1].id), []);
 	console.log("Anonymous Storage requests and direct cross-user app requests were rejected.");
+
+	stage = "local file migration";
+	const localKey = randomUUID();
+	const localPath = `${uploadDirectory}/${localKey}`;
+	temporaryPaths.push(localPath);
+	await writeFile(localPath, contents);
+	const localFile = await prisma.file.create({ data: {
+		ownerId: users[0].id,
+		folderId: folderPath.split("/").at(-1),
+		originalName: "migrated-verification.txt",
+		storageKey: localKey,
+		mimeType: "text/plain",
+		size: contents.length,
+	} });
+	assert.equal(await migrateLocalFile(localFile), "migrated");
+	const migrated = await prisma.file.findUnique({ where: { id: localFile.id } });
+	await verifyMigratedFile(migrated);
+	await downloadFromApp(migrated, cookies[0]);
+	assert.equal((await request(`/files/${migrated.id}/download`, { cookie: cookies[1] })).status, 404);
+	console.log("A migrated local file downloads through its original file ID with ownership enforced.");
 
 	stage = "metadata failure cleanup";
 	const before = await objectsFor(users[0].id);

@@ -8,7 +8,8 @@
     "start": "node --experimental-strip-types --env-file-if-exists=.env src/server.js",
     "db:check": "node --experimental-strip-types --env-file=.env scripts/checkDatabase.js",
     "storage:check": "node --env-file=.env scripts/checkStorage.js",
-    "storage:verify": "node --experimental-strip-types --env-file=.env scripts/verifyCloudStorage.js"
+    "storage:verify": "node --experimental-strip-types --env-file=.env scripts/verifyCloudStorage.js",
+    "storage:migrate": "node --experimental-strip-types --env-file=.env scripts/migrateLocalFiles.js"
   },
   "repository": {
     "type": "git",

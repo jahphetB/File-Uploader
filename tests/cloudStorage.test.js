@@ -16,6 +16,7 @@ test("cloud uploads, authorized signing and failure recovery", {
 	process.env.SUPABASE_SECRET_KEY = "sb_secret_test_only";
 	process.env.SUPABASE_STORAGE_BUCKET = "file-uploader";
 	const objects = new Map();
+	const localPaths = [];
 	const signed = [];
 	let publicBucket = false;
 	let uploadFailure = false;
@@ -33,6 +34,12 @@ test("cloud uploads, authorized signing and failure recovery", {
 		assert.equal(headers.get("apikey"), process.env.SUPABASE_SECRET_KEY);
 		const path = url.pathname.replace("/storage/v1", "");
 		if (path === "/bucket/file-uploader") return json({ id: "file-uploader", public: publicBucket });
+		if (options.method === "GET" && path.startsWith("/object/file-uploader/")) {
+			const key = path.slice("/object/file-uploader/".length);
+			return objects.has(key)
+				? new Response(objects.get(key))
+				: json({ code: "NoSuchKey", statusCode: "404", message: "Missing object" }, 400);
+		}
 		if (options.method === "DELETE" && path === "/object/file-uploader") {
 			for (const key of JSON.parse(options.body).prefixes) objects.delete(key);
 			return json([]);
@@ -48,6 +55,7 @@ test("cloud uploads, authorized signing and failure recovery", {
 			assert.equal(headers.get("content-type"), "text/plain");
 			if (uploadFailure) return json({ message: "Upload failed" }, 503);
 			const key = path.slice("/object/file-uploader/".length);
+			if (objects.has(key)) return json({ code: "ResourceAlreadyExists", statusCode: "409" }, 409);
 			objects.set(key, Buffer.from(options.body));
 			if (afterUpload) await afterUpload();
 			if (uploadResponseLost) throw new TypeError("Simulated lost response");
@@ -60,6 +68,7 @@ test("cloud uploads, authorized signing and failure recovery", {
 	const { prisma } = await import("../src/db/prisma.js");
 	const { hashPassword } = await import("../src/services/passwordService.js");
 	const { default: app } = await import("../src/app.js");
+	const { migrateLocalFile, inventoryLocalFile, verifyMigratedFile } = await import("../src/services/storageMigrationService.js");
 	const uploads = new URL("../uploads/", import.meta.url);
 	const initialDisk = (await readdir(uploads)).sort();
 	const users = [];
@@ -78,6 +87,15 @@ test("cloud uploads, authorized signing and failure recovery", {
 		return body;
 	};
 	const errors = [];
+	async function localFile(ownerId, folderId = null) {
+		const key = randomUUID();
+		const path = new URL(key, uploads);
+		localPaths.push(path);
+		await writeFile(path, "migration bytes");
+		return prisma.file.create({ data: {
+			ownerId, folderId, originalName: "migration.txt", storageKey: key, mimeType: "text/plain", size: 15,
+		} });
+	}
 	t.mock.method(console, "error", (...args) => errors.push(args));
 	try {
 		for (let index = 0; index < 2; index++) {
@@ -199,11 +217,100 @@ test("cloud uploads, authorized signing and failure recovery", {
 			signingFailure = false;
 			assert.ok(!JSON.stringify(errors).includes(process.env.SUPABASE_SECRET_KEY));
 		});
+
+		await t.test("migration preserves metadata and original bytes and reuses a verified copy", async () => {
+			const file = await localFile(users[0].id, folder.id);
+			const key = `${file.ownerId}/migrated/${file.storageKey}`;
+			assert.equal(await migrateLocalFile(file), "migrated");
+			const saved = await prisma.file.findUnique({ where: { id: file.id } });
+			assert.deepEqual(saved, {
+				...file, storageProvider: "SUPABASE", storageKey: key, storageBucket: "file-uploader",
+				storageUrl: `${process.env.SUPABASE_URL}/storage/v1/object/authenticated/file-uploader/${key}`,
+			});
+			assert.equal(await readFile(new URL(file.storageKey, uploads), "utf8"), "migration bytes");
+			assert.equal(objects.get(key).toString(), "migration bytes");
+			await verifyMigratedFile(saved);
+			const count = objects.size;
+			assert.equal(await migrateLocalFile(file), "already migrated");
+			assert.equal(objects.size, count);
+		});
+
+		await t.test("migration resumes after a lost cloud upload response", async () => {
+			const file = await localFile(users[0].id);
+			uploadResponseLost = true;
+			try {
+				assert.equal(await migrateLocalFile(file), "migrated");
+			} finally {
+				uploadResponseLost = false;
+			}
+		});
+
+		await t.test("database failure leaves a reusable cloud copy and retry completes", async () => {
+			const file = await localFile(users[0].id);
+			const original = prisma.file.updateMany;
+			prisma.file.updateMany = async () => { throw new Error("Simulated database failure"); };
+			try {
+				await assert.rejects(migrateLocalFile(file));
+			} finally {
+				prisma.file.updateMany = original;
+			}
+			assert.equal((await prisma.file.findUnique({ where: { id: file.id } })).storageProvider, "LOCAL");
+			assert.equal(objects.get(`${file.ownerId}/migrated/${file.storageKey}`).toString(), "migration bytes");
+			const count = objects.size;
+			assert.equal(await migrateLocalFile(file), "migrated");
+			assert.equal(objects.size, count);
+		});
+
+		await t.test("migration rejects a mismatched existing cloud object without changing the row", async () => {
+			const file = await localFile(users[0].id);
+			const key = `${file.ownerId}/migrated/${file.storageKey}`;
+			objects.set(key, Buffer.from("incorrect bytes"));
+			await assert.rejects(migrateLocalFile(file), { code: "CLOUD_CONTENT_MISMATCH" });
+			assert.deepEqual(await prisma.file.findUnique({ where: { id: file.id } }), file);
+			assert.equal(objects.get(key).toString(), "incorrect bytes");
+		});
+
+		await t.test("missing or mismatched local sources stop before cloud writes", async () => {
+			const missing = await localFile(users[0].id);
+			await rm(new URL(missing.storageKey, uploads));
+			const wrongSize = await localFile(users[0].id);
+			const count = objects.size;
+			await assert.rejects(inventoryLocalFile(missing), { code: "ENOENT" });
+			await assert.rejects(migrateLocalFile(missing), { code: "ENOENT" });
+			await assert.rejects(migrateLocalFile({ ...wrongSize, size: 16 }), { code: "LOCAL_SIZE_MISMATCH" });
+			await assert.rejects(migrateLocalFile({ ...wrongSize, storageKey: "../package.json" }), { code: "INVALID_LOCAL_STORAGE_KEY" });
+			assert.equal(objects.size, count);
+		});
+
+		await t.test("concurrent migrations share a destination and preserve the file", async () => {
+			const file = await localFile(users[0].id);
+			const count = objects.size;
+			const results = await Promise.all([migrateLocalFile(file), migrateLocalFile(file)]);
+			assert.deepEqual(results.sort(), ["already migrated", "migrated"]);
+			assert.equal(objects.size, count + 1);
+			await verifyMigratedFile(await prisma.file.findUnique({ where: { id: file.id } }));
+		});
+
+		await t.test("migration reconciles a committed database update whose response was lost", async () => {
+			const file = await localFile(users[0].id);
+			const original = prisma.file.updateMany;
+			prisma.file.updateMany = async (args) => {
+				await original(args);
+				throw new Error("Simulated lost database response");
+			};
+			try {
+				assert.equal(await migrateLocalFile(file), "already migrated");
+			} finally {
+				prisma.file.updateMany = original;
+			}
+			await verifyMigratedFile(await prisma.file.findUnique({ where: { id: file.id } }));
+		});
 	} finally {
 		await new Promise((resolve) => server.close(resolve));
 		const ownerId = { in: users.map((user) => user.id) };
 		const files = await prisma.file.findMany({ where: { ownerId, storageProvider: "LOCAL" } });
 		for (const file of files) await rm(new URL(file.storageKey, uploads), { force: true });
+		for (const path of localPaths) await rm(path, { force: true });
 		await prisma.file.deleteMany({ where: { ownerId } });
 		await prisma.folder.deleteMany({ where: { ownerId } });
 		for (const cookie of cookies) {
