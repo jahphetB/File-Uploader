@@ -2,7 +2,7 @@
 
 Cloud Storage is a personal file storage application built with Express, EJS, Passport, PostgreSQL and Prisma. Accounts use database sessions. Users can organize files in folders, preview selected and stored files, view file details and download their own files.
 
-Choosing a file opens a local preview before uploading. File details include a Preview file button that retrieves bytes through an ownership-protected route. Previews support PDF, JPEG, PNG and TXT. Text is rendered as plain text and limited to the first 100,000 bytes. PDFs use the browser's built-in viewer, with a link to open the preview in a new tab. A file that cannot be rendered shows a preview error. Existing upload validation still checks extensions and reported MIME types.
+After choosing a file, click Preview selected file to open a near-full-screen dialog before uploading. File details include a Preview file button that retrieves bytes through an ownership-protected route and opens the same dialog. Close it with the Close preview button, Escape, or the backdrop. Previews support PDF, JPEG, PNG and TXT. Text is rendered as plain text and limited to the first 100,000 bytes. PDFs use the browser's built-in viewer, with a link to open the preview in a new tab. A file that cannot be rendered shows a preview error. Existing upload validation still checks extensions and reported MIME types.
 
 ## Local setup
 

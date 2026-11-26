@@ -22,7 +22,7 @@
 				</div>
 			</dl>
 			<nav id="file-actions" class="file-actions" aria-label="File actions">
-				<button id="stored-preview-toggle" class="button" type="button" aria-controls="stored-preview" aria-expanded="false">Preview file</button>
+				<button id="stored-preview-toggle" class="button" type="button" aria-controls="stored-preview" aria-haspopup="dialog">Preview file</button>
 				<a id="file-download" class="button button-primary" href="/files/<%= file.id %>/download">Download file</a>
 				<% if (file.folder) { %>
 					<a id="file-back-folder" class="page-link file-action-link" href="/folders/<%= file.folder.id %>">Back to <%= file.folder.name %></a>

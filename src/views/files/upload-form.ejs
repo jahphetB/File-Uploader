@@ -36,7 +36,7 @@
 
 		<div id="upload-actions" class="upload-actions">
 			<button id="upload-submit" class="button button-primary" type="submit">Upload</button>
-			<button id="upload-preview-toggle" class="button" type="button" aria-controls="upload-preview" aria-expanded="false" hidden>Preview selected file</button>
+			<button id="upload-preview-toggle" class="button" type="button" aria-controls="upload-preview" aria-haspopup="dialog" hidden>Preview selected file</button>
 		</div>
 		<%- include("preview", { previewId: "upload-preview", inputId: "upload-file", previewUrl: "", fileName: "", fileType: "" }) %>
 	</form>

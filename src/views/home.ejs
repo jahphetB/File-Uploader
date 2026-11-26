@@ -6,7 +6,7 @@
 	<body id="home-body" class="app-body">
 		<%- include("partials/header", { active: "home", mainId: "home-main" }) %>
 		<main tabindex="-1" id="home-main" class="page-shell home-main">
-			<h1 id="home-title" class="home-title"><%= currentUser ? "Your cloud storage" : "Your files, at home in the cloud." %></h1>
+			<h1 id="home-title" class="home-title"><%= currentUser ? "Your cloud storage" : "Your files, accessible anywhere." %></h1>
 			<p id="home-description" class="home-description">Store your documents and images with Cloud Storage. Organize them in folders, preview them, and download them whenever you need them.</p>
 			<nav id="home-actions" class="home-actions" aria-label="Get started">
 				<% if (currentUser) { %>

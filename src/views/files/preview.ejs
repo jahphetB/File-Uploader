@@ -1,6 +1,9 @@
-<section id="<%= previewId %>" class="file-preview" aria-labelledby="<%= previewId %>-title" data-input-id="<%= inputId %>" data-preview-url="<%= previewUrl %>" data-file-name="<%= fileName %>" data-file-type="<%= fileType %>" data-types="<%= JSON.stringify(previewTypes) %>" data-max-size="<%= maxPreviewSize %>" hidden>
-	<h2 id="<%= previewId %>-title" class="preview-title">File preview</h2>
+<dialog id="<%= previewId %>" class="file-preview" aria-labelledby="<%= previewId %>-title" data-input-id="<%= inputId %>" data-preview-url="<%= previewUrl %>" data-file-name="<%= fileName %>" data-file-type="<%= fileType %>" data-types="<%= JSON.stringify(previewTypes) %>" data-max-size="<%= maxPreviewSize %>">
+	<div id="<%= previewId %>-header" class="preview-header">
+		<h2 id="<%= previewId %>-title" class="preview-title">File preview</h2>
+		<button id="<%= previewId %>-close" class="button preview-close" type="button" autofocus>Close preview</button>
+	</div>
 	<p id="<%= previewId %>-status" class="preview-status" role="status"></p>
 	<div id="<%= previewId %>-content" class="preview-content"></div>
 	<a id="<%= previewId %>-open" class="preview-open" target="_blank" rel="noopener noreferrer" hidden>Open PDF preview in a new tab</a>
-</section>
+</dialog>

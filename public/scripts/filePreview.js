@@ -3,6 +3,7 @@ const TEXT_PREVIEW_BYTES = 100_000;
 for (const panel of document.querySelectorAll(".file-preview")) {
 	const input = document.getElementById(panel.dataset.inputId);
 	const toggle = document.getElementById(`${panel.id}-toggle`);
+	const closeButton = panel.querySelector(".preview-close");
 	const content = panel.querySelector(".preview-content");
 	const status = panel.querySelector(".preview-status");
 	const openLink = panel.querySelector(".preview-open");
@@ -23,18 +24,14 @@ for (const panel of document.querySelectorAll(".file-preview")) {
 	}
 
 	function close() {
-		clear();
-		panel.hidden = true;
-		toggle.setAttribute("aria-expanded", "false");
-		toggle.textContent = input ? "Preview selected file" : "Preview file";
+		panel.close();
 	}
 
 	async function show() {
 		clear();
 		const current = version;
-		panel.hidden = false;
-		toggle.setAttribute("aria-expanded", "true");
-		toggle.textContent = "Hide preview";
+		panel.showModal();
+		document.documentElement.classList.add("preview-active");
 		status.textContent = "Loading preview…";
 		try {
 			let file = input?.files[0];
@@ -100,11 +97,25 @@ for (const panel of document.querySelectorAll(".file-preview")) {
 		}
 	}
 
-	toggle.addEventListener("click", () => panel.hidden ? show() : close());
-	input?.addEventListener("change", () => {
-		toggle.hidden = !input.files.length;
-		if (input.files.length) show();
-		else close();
+	toggle.addEventListener("click", show);
+	closeButton.addEventListener("click", close);
+	panel.addEventListener("close", () => {
+		clear();
+		document.documentElement.classList.remove("preview-active");
 	});
-	window.addEventListener("pagehide", close);
+	panel.addEventListener("click", (event) => {
+		const bounds = panel.getBoundingClientRect();
+		if (event.target === panel && (event.clientX < bounds.left || event.clientX > bounds.right
+			|| event.clientY < bounds.top || event.clientY > bounds.bottom)) close();
+	});
+	input?.addEventListener("change", () => {
+		clear();
+		if (panel.open) close();
+		toggle.hidden = !input.files.length;
+	});
+	window.addEventListener("pagehide", () => {
+		close();
+		clear();
+		document.documentElement.classList.remove("preview-active");
+	});
 }
