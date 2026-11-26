@@ -9,9 +9,10 @@
 		<main id="folder-main" class="folder-page">
 			<h1 id="folder-title" class="page-title"><%= folder.name %></h1>
 
-			<p id="folder-empty" class="empty-state">
-				This folder is empty.
-			</p>
+			<%- include("../files/upload-form") %>
+			<%- include("../files/list") %>
+
+			<a id="folder-files-link" class="page-link" href="/files">All my files</a>
 
 			<a id="folder-back-link" class="page-link" href="/folders">
 				Back to folders

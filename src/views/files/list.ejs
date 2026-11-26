@@ -1,0 +1,27 @@
+<section id="file-list-section" class="file-list-section" aria-labelledby="file-list-title">
+	<h2 id="file-list-title" class="section-title">Your files</h2>
+
+	<% if (files.length === 0) { %>
+		<p id="files-empty" class="empty-state"><%= folder ? "This folder is empty." : "You haven't uploaded any files yet." %></p>
+	<% } else { %>
+		<ul id="file-list" class="file-list">
+			<% files.forEach((file) => { %>
+				<li id="file-<%= file.id %>" class="file-item">
+					<span id="file-name-<%= file.id %>" class="file-name">
+						<%= file.originalName %>
+					</span>
+					<span id="file-size-<%= file.id %>" class="file-size">
+						<%= file.size.toLocaleString() %> bytes
+					</span>
+					<% if (!folder) { %>
+						<% if (file.folder) { %>
+							<a id="file-folder-<%= file.id %>" class="file-folder" href="/folders/<%= file.folder.id %>"><%= file.folder.name %></a>
+						<% } else { %>
+							<span id="file-folder-<%= file.id %>" class="file-folder">Unfiled</span>
+						<% } %>
+					<% } %>
+				</li>
+			<% }); %>
+		</ul>
+	<% } %>
+</section>

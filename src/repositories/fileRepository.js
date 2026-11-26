@@ -6,10 +6,12 @@ export function createFile({
 	storageKey,
 	mimeType,
 	size,
+	folderId = null,
 }) {
 	return prisma.file.create({
 		data: {
-			ownerId,
+			owner: { connect: { id: ownerId } },
+			...(folderId ? { folder: { connect: { id: folderId, ownerId } } } : {}),
 			originalName,
 			storageKey,
 			mimeType,
@@ -18,9 +20,9 @@ export function createFile({
 	});
 }
 
-export function findFilesByOwner(ownerId) {
+export function findFilesByOwner(ownerId, folderId) {
 	return prisma.file.findMany({
-		where: { ownerId },
+		where: { ownerId, folderId },
 		orderBy: [
 			{ createdAt: "desc" },
 			{ id: "desc" },
@@ -29,6 +31,7 @@ export function findFilesByOwner(ownerId) {
 			id: true,
 			originalName: true,
 			size: true,
+			folder: { select: { id: true, name: true } },
 		},
 	});
 }

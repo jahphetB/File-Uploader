@@ -9,72 +9,14 @@
 		<main id="files-main" class="files-page">
 			<h1 id="files-title" class="page-title"><%= title %></h1>
 
-			<section id="upload-section" class="upload-section" aria-labelledby="upload-title">
-				<h2 id="upload-title" class="section-title">Upload a file</h2>
+			<p id="files-scope" class="page-description">All your files are listed here. Uploads from this page are Unfiled.</p>
+			<%- include("upload-form") %>
 
-				<% if (error) { %>
-					<p id="upload-error" class="form-error" role="alert">
-						<%= error %>
-					</p>
-				<% } %>
+			<%- include("list") %>
 
-				<form
-					id="upload-form"
-					class="upload-form"
-					action="/files"
-					method="post"
-					enctype="multipart/form-data"
-				>
-					<div id="upload-file-field" class="form-field">
-						<label id="upload-file-label" class="form-label" for="upload-file">
-							Choose a file
-						</label>
-
-						<input
-							id="upload-file"
-							class="form-input"
-							type="file"
-							name="file"
-							accept="<%= acceptedExtensions %>"
-							aria-describedby="upload-hint"
-							required
-						>
-
-						<p id="upload-hint" class="form-hint">
-							PDF, JPEG, PNG, or TXT. Maximum <%= maxFileSizeMb %> MB.
-						</p>
-					</div>
-
-					<button id="upload-submit" class="button button-primary" type="submit">
-						Upload
-					</button>
-				</form>
-			</section>
-
-			<section id="file-list-section" class="file-list-section" aria-labelledby="file-list-title">
-				<h2 id="file-list-title" class="section-title">Your files</h2>
-
-				<% if (files.length === 0) { %>
-					<p id="files-empty" class="empty-state">You haven't uploaded any files yet.</p>
-				<% } else { %>
-					<ul id="file-list" class="file-list">
-						<% files.forEach((file) => { %>
-							<li id="file-<%= file.id %>" class="file-item">
-								<span id="file-name-<%= file.id %>" class="file-name">
-									<%= file.originalName %>
-								</span>
-								<span id="file-size-<%= file.id %>" class="file-size">
-									<%= file.size.toLocaleString() %> bytes
-								</span>
-							</li>
-						<% }); %>
-					</ul>
-				<% } %>
-			</section>
-
-            <a id="files-folders-link" class="page-link" href="/folders">
-                My folders
-            </a>
+			<a id="files-folders-link" class="page-link" href="/folders">
+				My folders
+			</a>
 
 			<a id="files-home-link" class="page-link" href="/">Back to home</a>
 		</main>

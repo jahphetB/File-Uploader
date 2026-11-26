@@ -2,7 +2,6 @@ import { matchedData, validationResult } from "express-validator";
 import {
 	addUserFolder,
 	listUserFolders,
-	getUserFolder,
 } from "../services/folderService.js";
 
 async function renderFolders(
@@ -43,28 +42,4 @@ export async function submitCreateFolder(req, res) {
 	});
 
 	return res.redirect(303, `/folders/${folder.id}`);
-}
-
-export async function showFolder(req, res) {
-	if (!validationResult(req).isEmpty()) {
-		return res.status(404).type("text").send("Folder not found.");
-	}
-
-	const { folderId } = matchedData(req, {
-		locations: ["params"],
-	});
-
-	const folder = await getUserFolder({
-		ownerId: req.user.id,
-		folderId,
-	});
-
-	if (!folder) {
-		return res.status(404).type("text").send("Folder not found.");
-	}
-
-	return res.render("folders/show", {
-		title: folder.name,
-		folder,
-	});
 }

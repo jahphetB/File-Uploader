@@ -1,0 +1,41 @@
+<section id="upload-section" class="upload-section" aria-labelledby="upload-title">
+	<h2 id="upload-title" class="section-title">Upload a file</h2>
+
+	<% if (error) { %>
+		<p id="upload-error" class="form-error" role="alert">
+			<%= error %>
+		</p>
+	<% } %>
+
+	<form
+		id="upload-form"
+		class="upload-form"
+		action="<%= uploadAction %>"
+		method="post"
+		enctype="multipart/form-data"
+	>
+		<div id="upload-file-field" class="form-field">
+			<label id="upload-file-label" class="form-label" for="upload-file">
+				Choose a file
+			</label>
+
+			<input
+				id="upload-file"
+				class="form-input"
+				type="file"
+				name="file"
+				accept="<%= acceptedExtensions %>"
+				aria-describedby="upload-hint"
+				required
+			>
+
+			<p id="upload-hint" class="form-hint">
+				PDF, JPEG, PNG, or TXT. Maximum <%= maxFileSizeMb %> MB.
+			</p>
+		</div>
+
+		<button id="upload-submit" class="button button-primary" type="submit">
+			Upload
+		</button>
+	</form>
+</section>

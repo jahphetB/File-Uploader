@@ -9,10 +9,13 @@ import {
 } from "../services/fileService.js";
 
 async function renderFiles(req, res, { status = 200, error = null } = {}) {
-	const files = await listUserFiles(req.user.id);
+	const folder = req.folder ?? null;
+	const files = await listUserFiles(req.user.id, folder?.id);
 
-	return res.status(status).render("files/index", {
-		title: "My files",
+	return res.status(status).render(folder ? "folders/show" : "files/index", {
+		title: folder?.name ?? "My files",
+		folder,
+		uploadAction: folder ? `/folders/${folder.id}/files` : "/files",
 		files,
 		error,
 		acceptedExtensions: ACCEPTED_EXTENSIONS,
@@ -32,9 +35,17 @@ export async function submitUpload(req, res) {
 		});
 	}
 
-	await saveUploadedFile(req.user.id, req.file);
+	try {
+		await saveUploadedFile(req.user.id, req.file, req.folder?.id);
+	} catch (error) {
+		// The folder may have been deleted after the check before Multer.
+		if (req.folder && error.code === "P2025") {
+			return res.status(404).type("text").send("Folder not found.");
+		}
+		throw error;
+	}
 
-	return res.redirect(303, "/files");
+	return res.redirect(303, req.folder ? `/folders/${req.folder.id}` : "/files");
 }
 
 export function handleUploadError(error, req, res, next) {

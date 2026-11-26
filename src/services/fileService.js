@@ -4,14 +4,15 @@ import {
 	findFilesByOwner,
 } from "../repositories/fileRepository.js";
 
-export function listUserFiles(ownerId) {
-	return findFilesByOwner(ownerId);
+export function listUserFiles(ownerId, folderId) {
+	return findFilesByOwner(ownerId, folderId);
 }
 
-export async function saveUploadedFile(ownerId, file) {
+export async function saveUploadedFile(ownerId, file, folderId = null) {
 	try {
 		return await createFile({
 			ownerId,
+			folderId,
 			originalName: file.originalname,
 			storageKey: file.filename,
 			mimeType: file.mimetype,
