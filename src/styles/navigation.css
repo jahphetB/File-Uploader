@@ -3,7 +3,7 @@
 	top: -6rem;
 	left: 1rem;
 	padding: 0.7rem;
-	background: white;
+	background: var(--surface);
 	z-index: 2;
 }
 .skip-link:focus {
@@ -41,20 +41,29 @@
 	font-size: 0.95rem;
 }
 .nav-link:hover, .nav-link[aria-current="page"] {
-	background: #eaf1eb;
-	color: #164f3c;
+	background: var(--accent-surface);
+	color: var(--accent-text);
 }
 .nav-link[aria-current="page"] {
 	font-weight: 700;
 }
-.header-account {
+.header-actions {
 	margin-left: auto;
 	display: flex;
-	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+}
+.header-account {
+	display: flex;
 	align-items: center;
 	gap: 0.8rem;
 	min-width: 0;
 }
+.account-menu-toggle { display: none; }
+.account-identity { min-width: 0; }
+.account-label { display: block; color: var(--muted); font-size: 0.75rem; }
+.theme-toggle { font-size: 0.85rem; padding-inline: 0.65rem; white-space: nowrap; }
 .account-email {
 	color: var(--muted);
 	font-size: 0.85rem;
@@ -65,21 +74,52 @@
 	margin: 0;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 64rem) {
 	.header-content {
 		width: calc(100% - 2rem);
 		gap: 0.75rem;
 	}
-	.app-brand {
+	.app-navigation {
+		order: 3;
 		width: 100%;
+	}
+	.account-menu { position: relative; }
+	.account-menu-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.8rem;
+		height: 2.8rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		cursor: pointer;
+		list-style: none;
+	}
+	.account-menu-toggle::-webkit-details-marker { display: none; }
+	.menu-bars { display: grid; gap: 4px; width: 1.2rem; }
+	.menu-bar { height: 2px; background: currentColor; border-radius: 1px; }
+	.account-menu-toggle:hover { background: var(--accent-surface); }
+	.account-menu[open] > .account-menu-toggle { background: var(--accent-surface); }
+	.account-menu:not([open]) > .header-account { display: none; }
+	.account-menu[open] > .header-account {
+		position: absolute;
+		right: 0;
+		top: calc(100% + 0.6rem);
+		z-index: 3;
+		width: min(20rem, calc(100vw - 2rem));
+		padding: 1rem;
+		border: 1px solid var(--border);
+		border-radius: 0.65rem;
+		box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 18%);
+		background: var(--surface);
 	}
 	.header-account {
-		width: 100%;
-		margin-left: 0;
-		justify-content: space-between;
+		flex-direction: column;
+		align-items: stretch;
 	}
 	.account-email {
-		max-width: calc(100% - 7rem);
+		max-width: 100%;
+		display: block;
 	}
 	.nav-link {
 		padding-inline: 0.65rem;

@@ -23,10 +23,10 @@
 	min-width: 0;
 	min-height: 2.9rem;
 	padding: 0.7rem 0.8rem;
-	border: 1px solid #acbdb0;
+	border: 1px solid var(--input-border);
 	border-radius: 0.45rem;
-	background: #fff;
-	color: #233c35;
+	background: var(--surface);
+	color: var(--text);
 	font: inherit;
 }
 .form-input[type="file"] {
@@ -38,8 +38,8 @@
 	margin-right: 0.7rem;
 	border: 0;
 	border-radius: 0.3rem;
-	background: #eaf1eb;
-	color: #164f3c;
+	background: var(--accent-surface);
+	color: var(--accent-text);
 	cursor: pointer;
 }
 .form-hint {
@@ -54,20 +54,20 @@
 	list-style: none;
 }
 .form-input[aria-invalid="true"] {
-	border-color: #a2392e;
+	border-color: var(--danger);
 }
 .form-error {
 	padding: 0.8rem 1rem;
-	color: #842c22;
-	background: #fff0ed;
-	border: 1px solid #e3b7af;
+	color: var(--danger);
+	background: var(--danger-surface);
+	border: 1px solid var(--danger-border);
 	border-radius: 0.45rem;
 }
 .form-success {
 	padding: 0.8rem 1rem;
-	color: #174a37;
-	background: #eaf5ec;
-	border: 1px solid #bbd6c0;
+	color: var(--success);
+	background: var(--success-surface);
+	border: 1px solid var(--success-border);
 	border-radius: 0.45rem;
 }
 .auth-links {

@@ -1,12 +1,49 @@
 :root {
 	font-family: "DM Sans", "Segoe UI", sans-serif;
-	color: #233c35;
-	background: #f4f6f3;
+	color: var(--text);
+	background: var(--background);
+	color-scheme: light;
 	font-synthesis: none;
 	--surface: #fff;
 	--border: #dce4dd;
 	--muted: #586b62;
 	--green: #185a45;
+	--text: #233c35;
+	--background: #f4f6f3;
+	--accent-surface: #eaf1eb;
+	--accent-text: #164f3c;
+	--link-hover: #0b3b2c;
+	--primary-hover: #104432;
+	--on-primary: #fff;
+	--input-border: #acbdb0;
+	--danger: #842c22;
+	--danger-border: #d8b4ae;
+	--danger-surface: #fff0ed;
+	--success: #174a37;
+	--success-surface: #eaf5ec;
+	--success-border: #bbd6c0;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--text: #e1eee7;
+	--background: #111c18;
+	--surface: #1b2b24;
+	--border: #40574b;
+	--muted: #b0c5b8;
+	--green: #8bdab3;
+	--accent-surface: #2c4437;
+	--accent-text: #c4f4d9;
+	--link-hover: #b9f4d4;
+	--primary-hover: #b0efcf;
+	--on-primary: #10251a;
+	--input-border: #65806f;
+	--danger: #ffb7ad;
+	--danger-border: #ac6e64;
+	--danger-surface: #452b27;
+	--success: #b2e7bf;
+	--success-surface: #233e2c;
+	--success-border: #507a5a;
 }
 
 * {
@@ -26,7 +63,7 @@ a {
 	text-underline-offset: 0.22em;
 }
 a:hover {
-	color: #0b3b2c;
+	color: var(--link-hover);
 }
 :focus-visible {
 	outline: 3px solid #b56a12;
@@ -77,7 +114,7 @@ a:hover {
 	border: 1px solid var(--border);
 	border-radius: 0.5rem;
 	background: var(--surface);
-	color: #233c35;
+	color: var(--text);
 	font: inherit;
 	font-weight: 600;
 	line-height: 1.35;
@@ -86,25 +123,25 @@ a:hover {
 }
 
 .button:hover {
-	background: #eaf1eb;
-	color: #153e2e;
+	background: var(--accent-surface);
+	color: var(--accent-text);
 }
 .button-primary {
 	background: var(--green);
 	border-color: var(--green);
-	color: white;
+	color: var(--on-primary);
 }
 .button-primary:hover {
-	background: #104432;
-	color: white;
+	background: var(--primary-hover);
+	color: var(--on-primary);
 }
 .button-danger {
-	color: #8e2e25;
-	border-color: #d8b4ae;
+	color: var(--danger);
+	border-color: var(--danger-border);
 }
 .button-danger:hover {
-	background: #fff0ed;
-	color: #76271f;
+	background: var(--danger-surface);
+	color: var(--danger);
 }
 
 .home-main {

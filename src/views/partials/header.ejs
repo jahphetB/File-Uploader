@@ -12,13 +12,21 @@
 				<a id="nav-register" class="nav-link" href="/register" <% if (active === "register") { %>aria-current="page"<% } %>>Create account</a>
 			<% } %>
 		</nav>
-		<% if (currentUser) { %>
-			<div id="header-account" class="header-account">
-				<span id="header-email" class="account-email"><%= currentUser.email %></span>
-				<form id="header-logout-form" class="logout-form" action="/logout" method="post">
-					<button id="header-logout-button" class="button button-secondary" type="submit">Log out</button>
-				</form>
-			</div>
-		<% } %>
+		<div id="header-actions" class="header-actions">
+			<button id="theme-toggle" class="button theme-toggle" type="button" aria-pressed="false" hidden>Night mode</button>
+			<% if (currentUser) { %>
+				<details id="account-menu" class="account-menu" open>
+					<summary id="account-menu-toggle" class="account-menu-toggle" aria-label="Account menu">
+						<span class="menu-bars" aria-hidden="true"><span class="menu-bar"></span><span class="menu-bar"></span><span class="menu-bar"></span></span>
+					</summary>
+					<div id="header-account" class="header-account">
+						<div class="account-identity"><span class="account-label">Logged in as</span><span id="header-email" class="account-email"><%= currentUser.email %></span></div>
+						<form id="header-logout-form" class="logout-form" action="/logout" method="post">
+							<button id="header-logout-button" class="button button-secondary" type="submit">Log out</button>
+						</form>
+					</div>
+				</details>
+			<% } %>
+		</div>
 	</div>
 </header>
