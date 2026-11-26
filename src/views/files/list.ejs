@@ -7,9 +7,9 @@
 		<ul id="file-list" class="file-list">
 			<% files.forEach((file) => { %>
 				<li id="file-<%= file.id %>" class="file-item">
-					<span id="file-name-<%= file.id %>" class="file-name">
+					<a id="file-name-<%= file.id %>" class="file-name" href="/files/<%= file.id %>">
 						<%= file.originalName %>
-					</span>
+					</a>
 					<span id="file-size-<%= file.id %>" class="file-size">
 						<%= file.size.toLocaleString() %> bytes
 					</span>

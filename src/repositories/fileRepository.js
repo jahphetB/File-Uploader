@@ -35,3 +35,17 @@ export function findFilesByOwner(ownerId, folderId) {
 		},
 	});
 }
+
+export function findFileByIdAndOwner({ fileId, ownerId }) {
+	return prisma.file.findFirst({
+		where: { id: fileId, ownerId },
+		select: {
+			id: true,
+			originalName: true,
+			size: true,
+			createdAt: true,
+			storageKey: true,
+			folder: { select: { id: true, name: true } },
+		},
+	});
+}

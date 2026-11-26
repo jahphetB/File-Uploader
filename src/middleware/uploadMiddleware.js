@@ -1,7 +1,7 @@
 import multer from "multer";
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { uploadDirectory } from "../config/storage.js";
 
 export const MAX_FILE_SIZE = 10_000_000;
 
@@ -14,10 +14,6 @@ const allowedTypes = new Map([
 ]);
 
 export const ACCEPTED_EXTENSIONS = [...allowedTypes.keys()].join(",");
-
-const uploadDirectory = fileURLToPath(
-	new URL("../../uploads/", import.meta.url),
-);
 
 export const upload = multer({
 	storage: multer.diskStorage({

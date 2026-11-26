@@ -2,10 +2,15 @@ import { rm } from "node:fs/promises";
 import {
 	createFile,
 	findFilesByOwner,
+	findFileByIdAndOwner,
 } from "../repositories/fileRepository.js";
 
 export function listUserFiles(ownerId, folderId) {
 	return findFilesByOwner(ownerId, folderId);
+}
+
+export function getUserFile({ fileId, ownerId }) {
+	return findFileByIdAndOwner({ fileId, ownerId });
 }
 
 export async function saveUploadedFile(ownerId, file, folderId = null) {

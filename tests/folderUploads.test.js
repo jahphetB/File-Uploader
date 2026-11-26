@@ -87,6 +87,65 @@ test("folder operations, upload routes and failure cleanup", {
 			assert.doesNotMatch(await (await request("/files", { cookie: cookies[1] })).text(), /folder\.txt|root\.txt/);
 		});
 
+		await t.test("owned file details and attachment downloads work for folder and unfiled uploads", async () => {
+			const files = await prisma.file.findMany({ where: { ownerId: users[0].id } });
+			for (const file of files) {
+				const details = await request(`/files/${file.id}`, { cookie: cookies[0] });
+				assert.equal(details.status, 200);
+				assert.equal(details.headers.get("cache-control"), "no-store");
+				const html = await details.text();
+				assert.match(html, new RegExp(file.originalName));
+				assert.ok(html.includes(`${file.size} bytes`));
+				assert.ok(html.includes(file.createdAt.toISOString()));
+				assert.ok(html.includes(`/files/${file.id}/download`));
+				assert.ok(!html.includes(file.storageKey));
+				const download = await request(`/files/${file.id}/download`, { cookie: cookies[0] });
+				assert.equal(download.status, 200);
+				assert.ok([
+					`attachment; filename=${file.originalName}`,
+					`attachment; filename="${file.originalName}"`,
+				].includes(download.headers.get("content-disposition")));
+				assert.equal(download.headers.get("content-type"), "application/octet-stream");
+				assert.equal(download.headers.get("cache-control"), "no-store");
+				assert.equal(download.headers.get("x-content-type-options"), "nosniff");
+				assert.deepEqual(Buffer.from(await download.arrayBuffer()), await readFile(new URL(file.storageKey, uploads)));
+				assert.equal((await request(`/uploads/${file.storageKey}`)).status, 404);
+			}
+			assert.match(await (await request(folderPath, { cookie: cookies[0] })).text(), /class="file-name" href="\/files\//);
+		});
+
+		await t.test("file details and downloads reject direct anonymous and cross-user requests", async () => {
+			const file = await prisma.file.findFirst({ where: { ownerId: users[0].id } });
+			for (const suffix of ["", "/download"]) {
+				const anonymous = await request(`/files/${file.id}${suffix}`);
+				assert.equal(anonymous.status, 303);
+				assert.equal(anonymous.headers.get("location"), "/login");
+				for (const id of [file.id, randomUUID(), "invalid"]) {
+					const response = await request(`/files/${id}${suffix}`, { cookie: cookies[1] });
+					assert.equal(response.status, 404);
+					assert.equal(await response.text(), "File not found.");
+				}
+			}
+		});
+
+		await t.test("details escape filenames and a missing disk file returns a safe 404", async () => {
+			const file = await prisma.file.create({ data: {
+				ownerId: users[0].id,
+				originalName: "<script>alert(1)</script>.txt",
+				storageKey: randomUUID(), mimeType: "text/plain", size: 12,
+			} });
+			try {
+				const html = await (await request(`/files/${file.id}`, { cookie: cookies[0] })).text();
+				assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;.txt"));
+				assert.doesNotMatch(html, /<script>/);
+				const download = await request(`/files/${file.id}/download`, { cookie: cookies[0] });
+				assert.equal(download.status, 404);
+				assert.equal(await download.text(), "File not found.");
+			} finally {
+				await prisma.file.delete({ where: { id: file.id } });
+			}
+		});
+
 		await t.test("anonymous, foreign, missing and malformed targets write no uploads", async () => {
 			const initial = await inventory();
 			assert.equal((await request(`${folderPath}/files`, { body: form() })).status, 303);
@@ -194,6 +253,9 @@ test("folder operations, upload routes and failure cleanup", {
 			for (const file of files) {
 				assert.deepEqual(await prisma.file.findUnique({ where: { id: file.id } }), { ...file, folderId: null });
 				assert.equal(await readFile(new URL(file.storageKey, uploads), "utf8"), "folder contents");
+				const download = await request(`/files/${file.id}/download`, { cookie: cookies[0] });
+				assert.equal(download.status, 200);
+				assert.equal(await download.text(), "folder contents");
 			}
 			const html = await (await request("/files", { cookie: cookies[0] })).text();
 			assert.match(html, /folder\.txt/);

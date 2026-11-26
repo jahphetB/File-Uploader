@@ -1,4 +1,5 @@
 import multer from "multer";
+import { uploadDirectory } from "../config/storage.js";
 import {
 	ACCEPTED_EXTENSIONS,
 	MAX_FILE_SIZE,
@@ -25,6 +26,37 @@ async function renderFiles(req, res, { status = 200, error = null } = {}) {
 
 export function showFiles(req, res) {
 	return renderFiles(req, res);
+}
+
+export function showFile(req, res) {
+	return res.render("files/show", {
+		title: req.ownedFile.originalName,
+		file: req.ownedFile,
+	});
+}
+
+export function downloadFile(req, res, next) {
+	const file = req.ownedFile;
+	return res.download(file.storageKey, file.originalName, {
+		root: uploadDirectory,
+		dotfiles: "deny",
+		cacheControl: false,
+		headers: {
+			"Content-Type": "application/octet-stream",
+			"X-Content-Type-Options": "nosniff",
+		},
+	}, (error) => {
+		if (!error) {
+			return;
+		}
+		if (res.headersSent) {
+			return next(error);
+		}
+		if (error.code === "ENOENT" || error.status === 404) {
+			return res.status(404).type("text").send("File not found.");
+		}
+		return next(error);
+	});
 }
 
 export async function submitUpload(req, res) {
