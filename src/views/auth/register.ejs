@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title><%= title %></title>
+		<%- include("../partials/head") %>
 	</head>
 	<body class="app-body register-body">
-		<main class="auth-page register-page">
+		<%- include("../partials/header", { active: "register", mainId: "register-main" }) %>
+		<main tabindex="-1" id="register-main" class="page-shell auth-page register-page">
 			<h1 id="register-title" class="auth-title"><%= title %></h1>
 
 			<% if (created) { %>
@@ -32,6 +31,8 @@
 					</label>
 					<input
 						id="register-email"
+						aria-invalid="<%= errors.some(error => error.field === "email") %>"
+						aria-describedby="<%= errors.some(error => error.field === "email") ? "register-email-error" : "" %>"
 						class="form-input"
 						type="email"
 						name="email"
@@ -47,13 +48,14 @@
 					</label>
 					<input
 						id="register-password"
+						aria-invalid="<%= errors.some(error => error.field === "password") %>"
 						class="form-input"
 						type="password"
 						name="password"
 						minlength="6"
 						maxlength="128"
 						autocomplete="new-password"
-						aria-describedby="register-password-hint"
+						aria-describedby="register-password-hint<%= errors.some(error => error.field === "password") ? " register-password-error" : "" %>"
 						required
 					>
 					<p id="register-password-hint" class="form-hint">
@@ -67,6 +69,8 @@
 					</label>
 					<input
 						id="register-confirm-password"
+						aria-invalid="<%= errors.some(error => error.field === "confirmPassword") %>"
+						aria-describedby="<%= errors.some(error => error.field === "confirmPassword") ? "register-confirmPassword-error" : "" %>"
 						class="form-input"
 						type="password"
 						name="confirmPassword"
@@ -83,9 +87,9 @@
 			</form>
 
 			<a id="register-home-link" class="auth-link" href="/">Back to home</a>
-            <a id="register-login-link" class="auth-link" href="/login">
-                Log in
-            </a>
+			<a id="register-login-link" class="auth-link" href="/login">
+				Log in
+			</a>
 		</main>
 	</body>
 </html>

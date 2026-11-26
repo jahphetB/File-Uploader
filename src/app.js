@@ -12,6 +12,7 @@ const app = express();
 
 const viewsDirectory = fileURLToPath(new URL("./views/", import.meta.url));
 const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url));
+const stylesDirectory = fileURLToPath(new URL("./styles/", import.meta.url));
 
 app.set("view engine", "ejs");
 app.set("views", viewsDirectory);
@@ -20,6 +21,7 @@ app.use(requireSameOrigin);
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(publicDirectory));
+app.use("/styles", express.static(stylesDirectory));
 
 app.use(sessionMiddleware);
 app.use(passport.initialize());

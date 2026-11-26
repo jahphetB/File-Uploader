@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title><%= title %></title>
+		<%- include("../partials/head") %>
 	</head>
 	<body id="files-body" class="app-body files-body">
-		<main id="files-main" class="files-page">
+		<%- include("../partials/header", { active: "files", mainId: "files-main" }) %>
+		<main tabindex="-1" id="files-main" class="page-shell files-page">
 			<h1 id="files-title" class="page-title"><%= title %></h1>
 
 			<p id="files-scope" class="page-description">All your files are listed here. Uploads from this page are Unfiled.</p>
-			<%- include("upload-form") %>
+			<div id="storage-layout" class="storage-layout">
+				<%- include("upload-form") %>
 
-			<%- include("list") %>
+				<%- include("list") %>
+			</div>
 
 			<a id="files-folders-link" class="page-link" href="/folders">
 				My folders

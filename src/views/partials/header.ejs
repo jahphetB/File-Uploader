@@ -1,0 +1,24 @@
+<a id="skip-navigation" class="skip-link" href="#<%= mainId %>">Skip to content</a>
+<header id="app-header" class="app-header">
+	<div id="header-content" class="header-content">
+		<a id="app-brand" class="app-brand" href="/">File Uploader</a>
+		<nav id="app-navigation" class="app-navigation" aria-label="Main navigation">
+			<a id="nav-home" class="nav-link" href="/" <% if (active === "home") { %>aria-current="page"<% } %>>Home</a>
+			<% if (currentUser) { %>
+				<a id="nav-files" class="nav-link" href="/files" <% if (active === "files") { %>aria-current="page"<% } %>>My files</a>
+				<a id="nav-folders" class="nav-link" href="/folders" <% if (active === "folders") { %>aria-current="page"<% } %>>My folders</a>
+			<% } else { %>
+				<a id="nav-login" class="nav-link" href="/login" <% if (active === "login") { %>aria-current="page"<% } %>>Log in</a>
+				<a id="nav-register" class="nav-link" href="/register" <% if (active === "register") { %>aria-current="page"<% } %>>Create account</a>
+			<% } %>
+		</nav>
+		<% if (currentUser) { %>
+			<div id="header-account" class="header-account">
+				<span id="header-email" class="account-email"><%= currentUser.email %></span>
+				<form id="header-logout-form" class="logout-form" action="/logout" method="post">
+					<button id="header-logout-button" class="button button-secondary" type="submit">Log out</button>
+				</form>
+			</div>
+		<% } %>
+	</div>
+</header>

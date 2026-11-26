@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title><%= title %></title>
+		<%- include("../partials/head") %>
 	</head>
 	<body id="file-details-body" class="app-body files-body">
-		<main id="file-details-main" class="files-page">
+		<%- include("../partials/header", { active: "files", mainId: "file-details-main" }) %>
+		<main tabindex="-1" id="file-details-main" class="page-shell files-page">
 			<h1 id="file-details-title" class="page-title"><%= file.originalName %></h1>
 			<dl id="file-details" class="file-details">
 				<div id="file-details-name" class="file-detail">
@@ -22,11 +21,13 @@
 					<dd class="file-detail-value"><time id="file-upload-time" class="file-upload-time" datetime="<%= file.createdAt.toISOString() %>"><%= file.createdAt.toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "long" }) %></time></dd>
 				</div>
 			</dl>
-			<a id="file-download" class="button button-primary" href="/files/<%= file.id %>/download">Download file</a>
-			<% if (file.folder) { %>
-				<a id="file-back-folder" class="page-link" href="/folders/<%= file.folder.id %>">Back to <%= file.folder.name %></a>
-			<% } %>
-			<a id="file-back-files" class="page-link" href="/files">All my files</a>
+			<nav id="file-actions" class="file-actions" aria-label="File actions">
+				<a id="file-download" class="button button-primary" href="/files/<%= file.id %>/download">Download file</a>
+				<% if (file.folder) { %>
+					<a id="file-back-folder" class="page-link file-action-link" href="/folders/<%= file.folder.id %>">Back to <%= file.folder.name %></a>
+				<% } %>
+				<a id="file-back-files" class="page-link file-action-link" href="/files">All my files</a>
+			</nav>
 		</main>
 	</body>
 </html>

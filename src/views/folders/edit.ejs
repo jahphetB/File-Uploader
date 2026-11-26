@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title><%= title %></title>
+		<%- include("../partials/head") %>
 	</head>
 	<body id="folder-edit-body" class="app-body folder-body">
-		<main id="folder-edit-main" class="folder-page">
+		<%- include("../partials/header", { active: "folders", mainId: "folder-edit-main" }) %>
+		<main tabindex="-1" id="folder-edit-main" class="page-shell folder-page">
 			<h1 id="folder-edit-title" class="page-title">Rename folder</h1>
 			<% if (error) { %>
 				<p id="folder-rename-error" class="form-error" role="alert"><%= error %></p>
 			<% } %>
-			<form id="folder-rename-form" class="folder-form" action="/folders/<%= folder.id %>/rename" method="post">
+			<form id="folder-rename-form" class="folder-form folder-rename-form" action="/folders/<%= folder.id %>/rename" method="post">
 				<div id="folder-rename-field" class="form-field">
 					<label id="folder-rename-label" class="form-label" for="folder-rename-name">Folder name</label>
 					<input id="folder-rename-name" class="form-input" type="text" name="name" value="<%= name %>" maxlength="80" aria-describedby="folder-rename-hint" required>

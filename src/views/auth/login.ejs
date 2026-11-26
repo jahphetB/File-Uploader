@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title><%= title %></title>
+		<%- include("../partials/head") %>
 	</head>
 	<body id="login-body" class="app-body login-body">
-		<main id="login-main" class="auth-page login-page">
+		<%- include("../partials/header", { active: "login", mainId: "login-main" }) %>
+		<main tabindex="-1" id="login-main" class="page-shell auth-page login-page">
 			<h1 id="login-title" class="auth-title"><%= title %></h1>
 
 			<% if (errors.length > 0) { %>
@@ -26,6 +25,8 @@
 					</label>
 					<input
 						id="login-email"
+						aria-invalid="<%= errors.some(error => error.field === "email") %>"
+						aria-describedby="<%= errors.some(error => error.field === "email") ? "login-email-error" : "" %>"
 						class="form-input"
 						type="email"
 						name="email"
@@ -41,6 +42,8 @@
 					</label>
 					<input
 						id="login-password"
+						aria-invalid="<%= errors.some(error => error.field === "password") %>"
+						aria-describedby="<%= errors.some(error => error.field === "password") ? "login-password-error" : "" %>"
 						class="form-input"
 						type="password"
 						name="password"

@@ -1,37 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title><%= title %></title>
+		<%- include("partials/head") %>
 	</head>
-	<body class="app-body">
-		<main class="home-main">
-			<h1 class="home-title"><%= title %></h1>
-			<% if (currentUser) { %>
-                <p id="home-account" class="home-status">
-                    Signed in as <%= currentUser.email %>
-                </p>
-
-                <a id="home-files-link" class="home-link" href="/files">
-                    My files
-                </a>
-
-                <form id="home-logout-form" class="auth-actions" action="/logout" method="post">
-                    <button id="home-logout-button" class="button" type="submit">
-                        Log out
-                    </button>
-                </form>
-            <% } else { %>
-                <nav id="home-auth-links" class="auth-links" aria-label="Account navigation">
-                    <a id="home-register-link" class="home-link" href="/register">
-                        Create an account
-                    </a>
-                    <a id="home-login-link" class="home-link" href="/login">
-                        Log in
-                    </a>
-                </nav>
-            <% } %>
+	<body id="home-body" class="app-body">
+		<%- include("partials/header", { active: "home", mainId: "home-main" }) %>
+		<main tabindex="-1" id="home-main" class="page-shell home-main">
+			<h1 id="home-title" class="home-title"><%= currentUser ? "Your storage" : "Your files, organized." %></h1>
+			<p id="home-description" class="home-description">Keep your documents and images together. Organize them in folders and download them whenever you need them.</p>
+			<nav id="home-actions" class="home-actions" aria-label="Get started">
+				<% if (currentUser) { %>
+					<a id="home-files-link" class="button button-primary" href="/files">My files</a>
+					<a id="home-folders-link" class="button" href="/folders">My folders</a>
+				<% } else { %>
+					<a id="home-register-link" class="button button-primary" href="/register">Create an account</a>
+					<a id="home-login-link" class="button" href="/login">Log in</a>
+				<% } %>
+			</nav>
 		</main>
 	</body>
 </html>

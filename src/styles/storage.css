@@ -1,0 +1,112 @@
+.storage-layout {
+	display: grid;
+	grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+	align-items: start;
+	gap: 1.5rem;
+}
+.upload-section, .folder-create-section, .file-list-section, .folder-list-section, .file-details, .folder-actions, .folder-rename-form {
+	padding: 1.7rem;
+	border: 1px solid var(--border);
+	border-radius: 0.8rem;
+	background: var(--surface);
+	min-width: 0;
+}
+.file-list, .folder-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.file-item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.3rem 1rem;
+	padding: 1rem 0;
+	border-top: 1px solid var(--border);
+}
+.file-name {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+.file-name:hover {
+	text-decoration: underline;
+}
+.file-size {
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+.file-folder {
+	font-size: 0.8rem;
+	color: var(--muted);
+	width: fit-content;
+	overflow-wrap: anywhere;
+}
+.folder-item {
+	padding: 0.9rem 0;
+	border-top: 1px solid var(--border);
+	overflow-wrap: anywhere;
+}
+.folder-link {
+	font-weight: 600;
+	text-decoration: none;
+}
+.folder-link:hover {
+	text-decoration: underline;
+}
+.folder-actions {
+	margin-top: 2rem;
+	max-width: 34rem;
+}
+.folder-delete-form {
+	margin-top: 1rem;
+}
+.folder-rename-form {
+	max-width: 34rem;
+}
+.folder-toolbar {
+	margin-bottom: 1.5rem;
+}
+.file-details {
+	max-width: 42rem;
+	margin-block: 1.5rem;
+}
+.file-detail {
+	display: grid;
+	grid-template-columns: 9rem minmax(0, 1fr);
+	gap: 1rem;
+	padding: 0.7rem 0;
+}
+.file-detail-label {
+	color: var(--muted);
+}
+.file-detail-value {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.file-actions {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.file-action-link {
+	margin: 0;
+}
+
+@media (max-width: 48rem) {
+	.storage-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (max-width: 40rem) {
+	.upload-section, .folder-create-section, .file-list-section, .folder-list-section, .file-details, .folder-actions, .folder-rename-form {
+		padding: 1.25rem;
+	}
+	.file-item {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.file-detail {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.25rem;
+	}
+}
