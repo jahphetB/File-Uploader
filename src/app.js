@@ -7,8 +7,11 @@ import { sessionMiddleware } from "./middleware/sessionMiddleware.js";
 import { requireSameOrigin } from "./middleware/requireSameOrigin.js";
 import fileRouter from "./routes/fileRouter.js";
 import folderRouter from "./routes/folderRouter.js";
+import { getRuntimeSettings } from "./config/runtime.js";
+import { prisma } from "./db/prisma.js";
 
 const app = express();
+app.set("trust proxy", getRuntimeSettings().trustProxyHops);
 
 const viewsDirectory = fileURLToPath(new URL("./views/", import.meta.url));
 const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url));
@@ -22,6 +25,16 @@ app.use(requireSameOrigin);
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(publicDirectory));
 app.use("/styles", express.static(stylesDirectory));
+
+app.get("/healthz", async (req, res) => {
+	res.set("Cache-Control", "no-store");
+	try {
+		await prisma.$queryRaw`SELECT 1`;
+		return res.json({ status: "ok" });
+	} catch {
+		return res.status(503).json({ status: "unavailable" });
+	}
+});
 
 app.use(sessionMiddleware);
 app.use(passport.initialize());

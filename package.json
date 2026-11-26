@@ -2,8 +2,14 @@
   "name": "file-uploader",
   "version": "1.0.0",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
   "scripts": {
     "test": "node --test",
+    "build": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "start:production": "node --experimental-strip-types --env-file-if-exists=.env scripts/startProduction.js",
     "dev": "node --experimental-strip-types --watch --env-file=.env src/server.js",
     "start": "node --experimental-strip-types --env-file-if-exists=.env src/server.js",
     "db:check": "node --experimental-strip-types --env-file=.env scripts/checkDatabase.js",
