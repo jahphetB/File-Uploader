@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
-import { prisma } from "../compatibility/database.js";
+import { prisma } from "./database.js";
 import { ALLOWED_FILE_TYPES, MAX_FILE_SIZE } from "../../src/config/fileTypes.js";
 import { findFilesByOwner, findFileByIdAndOwner } from "../../src/repositories/fileRepository.js";
 export const listUserFiles = (ownerId, folderId) => findFilesByOwner(ownerId, folderId);

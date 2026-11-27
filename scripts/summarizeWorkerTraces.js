@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-export function summarizeTraces(source, versionId, scriptName = "cloud-storage-compat") {
+export function summarizeTraces(source, versionId, scriptName = "cloud-storage") {
 	const events = [];
 	let start = -1, depth = 0, quoted = false, escaped = false;
 	for (let index = 0; index < source.length; index++) {
@@ -45,10 +45,10 @@ export function summarizeTraces(source, versionId, scriptName = "cloud-storage-c
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-	const buffer = await readFile(process.argv[2] ?? "output/compatibility-tail.jsonl");
+	const buffer = await readFile(process.argv[2] ?? "output/application-tail.jsonl");
 	const source = buffer[0] === 255 && buffer[1] === 254 ? buffer.toString("utf16le") : buffer.toString("utf8");
-	const scriptName = process.argv[4] ?? "cloud-storage-compat";
+	const scriptName = process.argv[4] ?? "cloud-storage";
 	const report = summarizeTraces(source, process.argv[3] === "all" ? undefined : process.argv[3], scriptName);
-	await writeFile(scriptName === "cloud-storage-compat" ? "output/compatibility-cpu-report.json" : "output/application-cpu-report.json", JSON.stringify(report, null, "\t") + "\n");
+	await writeFile("output/application-cpu-report.json", JSON.stringify(report, null, "\t") + "\n");
 	console.log(JSON.stringify(report, null, "\t"));
 }

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hashPassword, verifyPassword } from "../workers/compatibility/passwordService.js";
+import { hashPassword, verifyPassword } from "../workers/application/scryptPassword.js";
 
-test("Worker password candidate uses distinct salts and verifies only the correct password", async () => {
+test("Worker passwords use distinct salts and verify only the correct password", async () => {
 	const password = "A representative password";
 	const first = await hashPassword(password);
 	const second = await hashPassword(password);

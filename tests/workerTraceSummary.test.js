@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { summarizeTraces } from "../scripts/summarizeWorkerCompatibility.js";
+import { summarizeTraces } from "../scripts/summarizeWorkerTraces.js";
 
 test("deployed trace reports use CPU metrics and exclude headers, bodies and log messages", () => {
 	const event = {
-		scriptName: "cloud-storage-compat", scriptVersion: { id: "test-version" }, outcome: "ok", cpuTime: 3, wallTime: 999,
+		scriptName: "cloud-storage", scriptVersion: { id: "test-version" }, outcome: "ok", cpuTime: 3, wallTime: 999,
 		event: { request: { method: "POST", url: "https://example.test/login", headers: { authorization: "secret-token" }, body: "secret-password" }, response: { status: 302 } },
 		logs: [{ message: ["secret-log"] }],
 	};

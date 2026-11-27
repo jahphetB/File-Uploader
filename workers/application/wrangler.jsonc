@@ -7,9 +7,9 @@
 	"minify": true,
 	"build": { "command": "npm run build:worker" },
 	"alias": {
-		"../db/prisma.js": "../compatibility/database.js",
+		"../db/prisma.js": "./database.js",
 		"./passwordService.js": "./passwordService.js",
-		"../middleware/sessionMiddleware.js": "../compatibility/sessionMiddleware.js",
+		"../middleware/sessionMiddleware.js": "./sessionMiddleware.js",
 		"../middleware/uploadMiddleware.js": "./uploadMiddleware.js",
 		"../services/fileService.js": "./fileService.js",
 		"../repositories/folderRepository.js": "./folderRepository.js",

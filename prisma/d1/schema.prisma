@@ -1,4 +1,4 @@
-// Isolated D1 compatibility schema. PostgreSQL remains unchanged until migration.
+// Cloudflare D1 schema. The local PostgreSQL client has its own schema and output.
 generator client {
 	provider = "prisma-client"
 	output = "../../src/generated/d1"

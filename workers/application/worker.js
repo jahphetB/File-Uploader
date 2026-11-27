@@ -10,9 +10,9 @@ import { requireSameOrigin } from "../../src/middleware/requireSameOrigin.js";
 import { requireAuth } from "../../src/middleware/requireAuth.js";
 import { requireOwnedFile } from "../../src/middleware/requireOwnedFile.js";
 import { fileIdValidators } from "../../src/validators/fileValidators.js";
-import { sessionMiddleware } from "../compatibility/sessionMiddleware.js";
-import { configureViews } from "../compatibility/renderViews.js";
-import { withDatabase } from "../compatibility/database.js";
+import { sessionMiddleware } from "./sessionMiddleware.js";
+import { configureViews } from "./renderViews.js";
+import { prisma, withDatabase } from "./database.js";
 import { downloadFile } from "./downloadController.js";
 import { timingSafeEqual } from "node:crypto";
 
@@ -23,12 +23,10 @@ app.use(requireSameOrigin);
 app.use(express.urlencoded({ extended: false, limit: "8kb" }));
 app.post("/__deployment/legacy", async (req, res) => {
 	if (!req.body.email?.endsWith("@cloud-storage-test.invalid") || !/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/.test(req.body.passwordHash ?? "")) return res.sendStatus(400);
-	const { prisma } = await import("../compatibility/database.js");
 	const user = await prisma.user.create({ data: { email: req.body.email, passwordHash: req.body.passwordHash }, select: { id: true } });
 	res.status(201).json(user);
 });
 app.post("/__deployment/state", async (req, res) => {
-	const { prisma } = await import("../compatibility/database.js");
 	const user = await prisma.user.findUnique({ where: { email: req.body.email }, select: { id: true, email: true } });
 	if (!user || !user.email.endsWith("@cloud-storage-test.invalid")) return res.sendStatus(404);
 	const files = await prisma.file.findMany({ where: { ownerId: user.id }, select: { id: true, originalName: true, size: true, folderId: true } });
@@ -37,7 +35,6 @@ app.post("/__deployment/state", async (req, res) => {
 	res.json({ ownerId: user.id, files, r2Objects: objects.objects.length, truncated: objects.truncated, reservations: reservations.count });
 });
 app.post("/__deployment/cleanup", async (req, res) => {
-	const { prisma } = await import("../compatibility/database.js");
 	const users = await prisma.user.findMany({ where: { email: { endsWith: "@cloud-storage-test.invalid" } }, select: { id: true } });
 	for (const user of users) {
 		let cursor;

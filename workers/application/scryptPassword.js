@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 const derive = promisify(scrypt);
 const options = { N: 16_384, r: 8, p: 5, maxmem: 32 * 1024 * 1024 };
 
-// This candidate must pass deployed CPU measurements before production adoption.
+// Keep verification parameters fixed to the format written by this service.
 export async function hashPassword(password) {
 	const salt = randomBytes(16);
 	const hash = await derive(password, salt, 32, options);

@@ -1,63 +1,58 @@
 {
-  "name": "file-uploader",
-  "version": "1.0.0",
-  "main": "src/server.js",
-  "engines": {
-    "node": ">=22.13.0 <23"
-  },
-  "scripts": {
-    "test": "node --test",
-    "build": "prisma generate",
-    "build:worker:compat": "prisma generate --config prisma.d1.config.js && node scripts/buildWorkerCompatibility.js",
-    "worker:compat:dev": "wrangler dev --config workers/compatibility/wrangler.jsonc",
-    "worker:compat:verify": "node --env-file=workers/compatibility/.dev.vars scripts/verifyWorkerCompatibility.js",
-    "worker:compat:check": "node scripts/checkWorkerDeployment.js",
-    "worker:compat:bundle": "wrangler deploy --dry-run --config workers/compatibility/wrangler.jsonc",
-    "build:worker": "prisma generate --config prisma.d1.config.js && node scripts/buildWorkerCompatibility.js --application",
-    "worker:dev": "wrangler dev --config workers/application/wrangler.jsonc",
-    "worker:deploy": "wrangler deploy --config workers/application/wrangler.jsonc",
-    "db:deploy": "prisma migrate deploy",
-    "start:production": "node --experimental-strip-types --env-file-if-exists=.env scripts/startProduction.js",
-    "dev": "node --experimental-strip-types --watch --env-file=.env src/server.js",
-    "start": "node --experimental-strip-types --env-file-if-exists=.env src/server.js",
-    "db:check": "node --experimental-strip-types --env-file=.env scripts/checkDatabase.js",
-    "storage:check": "node --env-file=.env scripts/checkStorage.js",
-    "storage:verify": "node --experimental-strip-types --env-file=.env scripts/verifyCloudStorage.js",
-    "storage:migrate": "node --experimental-strip-types --env-file=.env scripts/migrateLocalFiles.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/jahphetB/File-Uploader.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/jahphetB/File-Uploader/issues"
-  },
-  "homepage": "https://github.com/jahphetB/File-Uploader#readme",
-  "description": "",
-  "dependencies": {
-    "@prisma/adapter-d1": "7.10.1",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "@quixo3/prisma-session-store": "^3.1.21",
-    "@supabase/supabase-js": "2.119.2",
-    "argon2": "^0.45.2",
-    "argon2-browser": "1.18.0",
-    "dotenv": "^18.0.10",
-    "ejs": "^7.0.2",
-    "express": "^5.3.0",
-    "express-session": "^1.19.0",
-    "express-validator": "^7.3.2",
-    "multer": "^2.5.0",
-    "passport": "^0.7.0",
-    "passport-local": "^1.0.0",
-    "pg": "^8.23.1"
-  },
-  "type": "module",
-  "devDependencies": {
-    "prisma": "^7.10.1",
-    "wrangler": "4.168.0"
-  }
+	"name": "file-uploader",
+	"version": "1.0.0",
+	"main": "src/server.js",
+	"engines": {
+		"node": ">=22.13.0 <23"
+	},
+	"scripts": {
+		"test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.js",
+		"build": "prisma generate",
+		"build:worker": "prisma generate --config prisma.d1.config.js && node scripts/buildWorker.js",
+		"worker:dev": "wrangler dev --config workers/application/wrangler.jsonc",
+		"worker:deploy": "wrangler deploy --config workers/application/wrangler.jsonc",
+		"db:deploy": "prisma migrate deploy",
+		"start:production": "node --experimental-strip-types --env-file-if-exists=.env scripts/startProduction.js",
+		"dev": "node --experimental-strip-types --watch --env-file=.env src/server.js",
+		"start": "node --experimental-strip-types --env-file-if-exists=.env src/server.js",
+		"db:check": "node --experimental-strip-types --env-file=.env scripts/checkDatabase.js",
+		"storage:check": "node --env-file=.env scripts/checkStorage.js",
+		"storage:verify": "node --experimental-strip-types --env-file=.env scripts/verifyCloudStorage.js",
+		"storage:migrate": "node --experimental-strip-types --env-file=.env scripts/migrateLocalFiles.js"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jahphetB/File-Uploader.git"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"bugs": {
+		"url": "https://github.com/jahphetB/File-Uploader/issues"
+	},
+	"homepage": "https://github.com/jahphetB/File-Uploader#readme",
+	"description": "Personal cloud storage with private uploads, folders, previews and downloads.",
+	"dependencies": {
+		"@prisma/adapter-d1": "7.10.1",
+		"@prisma/adapter-pg": "^7.10.1",
+		"@prisma/client": "^7.10.1",
+		"@quixo3/prisma-session-store": "^3.1.21",
+		"@supabase/supabase-js": "2.119.2",
+		"argon2": "^0.45.2",
+		"argon2-browser": "1.18.0",
+		"dotenv": "^18.0.10",
+		"ejs": "^7.0.2",
+		"express": "^5.3.0",
+		"express-session": "^1.19.0",
+		"express-validator": "^7.3.2",
+		"multer": "^2.5.0",
+		"passport": "^0.7.0",
+		"passport-local": "^1.0.0",
+		"pg": "^8.23.1"
+	},
+	"type": "module",
+	"devDependencies": {
+		"prisma": "^7.10.1",
+		"wrangler": "4.168.0"
+	}
 }

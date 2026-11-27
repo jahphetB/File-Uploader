@@ -1,6 +1,6 @@
 import argon2Wasm from "../../node_modules/argon2-browser/dist/argon2.wasm";
 import { createLegacyVerifier } from "./legacyPassword.js";
-import { hashPassword, verifyPassword as verifyScrypt } from "../compatibility/passwordService.js";
+import { hashPassword, verifyPassword as verifyScrypt } from "./scryptPassword.js";
 export { hashPassword };
 
 const verifyLegacy = createLegacyVerifier(argon2Wasm);

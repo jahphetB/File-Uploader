@@ -3,9 +3,9 @@ import test from "node:test";
 import { existsSync } from "node:fs";
 
 test("precompiled existing EJS views preserve UI and escape account identities", {
-	skip: !existsSync(new URL("../workers/compatibility/generated/views.js", import.meta.url)),
+	skip: !existsSync(new URL("../workers/application/generated/views.js", import.meta.url)),
 }, async () => {
-	const { renderView } = await import("../workers/compatibility/renderViews.js");
+	const { renderView } = await import("../workers/application/renderViews.js");
 	const html = renderView("home", { title: "Cloud Storage", currentUser: { email: "<script>example</script>" } });
 	assert.match(html, /id="theme-toggle"/);
 	assert.match(html, /id="account-menu"/);
