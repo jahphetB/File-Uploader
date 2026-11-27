@@ -6,14 +6,11 @@ import authRouter from "../../src/routes/authRouter.js";
 import homeRouter from "../../src/routes/homeRouter.js";
 import fileRouter from "../../src/routes/fileRouter.js";
 import folderRouter from "../../src/routes/folderRouter.js";
+import shareRouter from "../../src/routes/shareRouter.js";
 import { requireSameOrigin } from "../../src/middleware/requireSameOrigin.js";
-import { requireAuth } from "../../src/middleware/requireAuth.js";
-import { requireOwnedFile } from "../../src/middleware/requireOwnedFile.js";
-import { fileIdValidators } from "../../src/validators/fileValidators.js";
 import { sessionMiddleware } from "./sessionMiddleware.js";
 import { configureViews } from "./renderViews.js";
 import { prisma, withDatabase } from "./database.js";
-import { downloadFile } from "./downloadController.js";
 import { timingSafeEqual } from "node:crypto";
 
 const app = express();
@@ -64,9 +61,9 @@ app.use(passport.session());
 app.use((req, res, next) => { res.locals.currentUser = req.user ?? null; next(); });
 app.use(authRouter);
 app.use(homeRouter);
-app.get("/files/:fileId/download", requireAuth, fileIdValidators, requireOwnedFile, downloadFile);
 app.use("/files", fileRouter);
 app.use("/folders", folderRouter);
+app.use("/s", shareRouter);
 app.use((error, req, res, next) => {
 	if (res.headersSent) return next(error);
 	console.error("Request failed", { path: req.path, code: error.code ?? error.name });

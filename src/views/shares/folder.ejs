@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head><%- include("../partials/head") %></head>
+	<body id="shared-folder-body" class="app-body shared-folder-body">
+		<%- include("../partials/header", { active: "", mainId: "shared-folder-main" }) %>
+		<main tabindex="-1" id="shared-folder-main" class="page-shell share-page">
+			<p id="shared-folder-label" class="share-label">Shared folder · Read-only</p>
+			<h1 id="shared-folder-title" class="page-title"><%= folder.name %></h1>
+			<p id="shared-folder-expiry" class="page-description">Link expires <time class="share-expiry-time" datetime="<%= expiresAt.toISOString() %>"><%= expiresAt.toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "long" }) %></time>.</p>
+			<section id="shared-files" class="share-panel" aria-labelledby="shared-files-title">
+				<h2 id="shared-files-title" class="section-title">Files in this folder</h2>
+				<% if (!files.length) { %><p id="shared-folder-empty" class="empty-state">This folder is empty.</p><% } %>
+				<ul id="shared-file-list" class="file-list">
+					<% files.forEach((file) => { %>
+						<li id="shared-file-<%= file.id %>" class="file-item">
+							<a class="file-name" href="<%= shareBase %>/files/<%= file.id %>"><%= file.originalName %></a>
+							<span class="file-size"><%= file.size.toLocaleString("en-US") %> bytes</span>
+						</li>
+					<% }); %>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

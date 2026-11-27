@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head><%- include("../partials/head") %></head>
+	<body id="shared-file-body" class="app-body shared-file-body">
+		<%- include("../partials/header", { active: "", mainId: "shared-file-main" }) %>
+		<main tabindex="-1" id="shared-file-main" class="page-shell share-page">
+			<p id="shared-file-label" class="share-label">Shared file · Read-only</p>
+			<h1 id="shared-file-title" class="page-title"><%= file.originalName %></h1>
+			<dl id="shared-file-details" class="file-details">
+				<div class="file-detail"><dt class="file-detail-label">Size</dt><dd id="shared-file-size" class="file-detail-value"><%= file.size.toLocaleString("en-US") %> bytes</dd></div>
+				<div class="file-detail"><dt class="file-detail-label">Uploaded</dt><dd class="file-detail-value"><time id="shared-file-upload-time" class="file-upload-time" datetime="<%= file.createdAt.toISOString() %>"><%= file.createdAt.toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "long" }) %></time></dd></div>
+			</dl>
+			<p id="shared-file-expiry" class="page-description">Link expires <time class="share-expiry-time" datetime="<%= expiresAt.toISOString() %>"><%= expiresAt.toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "long" }) %></time>.</p>
+			<nav id="shared-file-actions" class="file-actions" aria-label="Shared file actions">
+				<button id="stored-preview-toggle" class="button" type="button" aria-controls="stored-preview" aria-haspopup="dialog">Preview file</button>
+				<a id="shared-file-download" class="button button-primary" href="<%= fileBase %>/download">Download file</a>
+				<% if (backUrl) { %><a id="shared-folder-back" class="page-link file-action-link" href="<%= backUrl %>">Back to shared folder</a><% } %>
+			</nav>
+			<%- include("../files/preview", { previewId: "stored-preview", inputId: "", previewUrl: `${fileBase}/preview`, fileName: file.originalName, fileType: file.mimeType }) %>
+		</main>
+	</body>
+</html>

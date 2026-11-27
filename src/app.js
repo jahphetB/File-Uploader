@@ -7,6 +7,7 @@ import { sessionMiddleware } from "./middleware/sessionMiddleware.js";
 import { requireSameOrigin } from "./middleware/requireSameOrigin.js";
 import fileRouter from "./routes/fileRouter.js";
 import folderRouter from "./routes/folderRouter.js";
+import shareRouter from "./routes/shareRouter.js";
 import { getRuntimeSettings } from "./config/runtime.js";
 import { prisma } from "./db/prisma.js";
 
@@ -49,6 +50,7 @@ app.use("/", authRouter);
 app.use("/", homeRouter);
 app.use("/files", fileRouter);
 app.use("/folders", folderRouter);
+app.use("/s", shareRouter);
 
 app.use((error, req, res, next) => {
 	console.error("Request failed:", req.method, req.path, error);

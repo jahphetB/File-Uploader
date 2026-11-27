@@ -13,8 +13,7 @@
 		"../middleware/uploadMiddleware.js": "./uploadMiddleware.js",
 		"../services/fileService.js": "./fileService.js",
 		"../repositories/folderRepository.js": "./folderRepository.js",
-		"../config/storage.js": "./storage.js",
-		"../services/cloudStorageService.js": "./cloudStorageService.js"
+		"../services/downloadService.js": "./downloadController.js"
 	},
 	"assets": { "directory": "./assets", "binding": "ASSETS", "run_worker_first": true },
 	"observability": { "enabled": true, "head_sampling_rate": 0.1 },

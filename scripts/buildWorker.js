@@ -8,7 +8,8 @@ const target = path.join(root, "workers", "application");
 const entries = [];
 const viewLocals = ["title", "currentUser", "active", "mainId", "error", "errors", "name", "email", "created",
 	"folders", "folder", "files", "file", "previewId", "inputId", "previewUrl", "fileName", "fileType",
-	"previewTypes", "maxPreviewSize", "uploadAction", "acceptedExtensions", "maxFileSizeMb"];
+	"previewTypes", "maxPreviewSize", "uploadAction", "acceptedExtensions", "maxFileSizeMb",
+	"itemName", "itemType", "shareAction", "shareLink", "shareUrl", "shareBase", "fileBase", "backUrl", "expiresAt"];
 async function compile(directory) {
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
 		const file = path.join(directory, entry.name);

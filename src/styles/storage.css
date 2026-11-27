@@ -92,6 +92,32 @@
 .file-action-link {
 	margin: 0;
 }
+.share-page {
+	max-width: 52rem;
+}
+.share-panel {
+	padding: clamp(1.25rem, 4vw, 1.7rem);
+	border: 1px solid var(--border);
+	border-radius: 0.8rem;
+	background: var(--surface);
+	min-width: 0;
+}
+.share-form, .share-current {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1.5rem;
+}
+.share-form {
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--border);
+}
+.share-label {
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+.share-url {
+	font-size: 0.85rem;
+}
 
 @media (max-width: 48rem) {
 	.storage-layout {

@@ -19,6 +19,7 @@ model User {
 	updatedAt DateTime @updatedAt
 	files File[]
 	folders Folder[]
+	shareLinks ShareLink[]
 }
 
 model Session {
@@ -44,6 +45,7 @@ model File {
 	owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
 	folderId String?
 	folder Folder? @relation(fields: [folderId], references: [id], onDelete: Restrict)
+	shareLink ShareLink?
 
 	@@index([ownerId, createdAt])
 	@@index([ownerId, folderId, createdAt])
@@ -57,6 +59,22 @@ model Folder {
 	ownerId String
 	owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
 	files File[]
+	shareLink ShareLink?
 
 	@@index([ownerId, name])
+}
+
+model ShareLink {
+	id String @id @default(uuid())
+	token String @unique
+	createdAt DateTime @default(now())
+	expiresAt DateTime
+	ownerId String
+	owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+	fileId String? @unique
+	file File? @relation(fields: [fileId], references: [id], onDelete: Cascade)
+	folderId String? @unique
+	folder Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+	@@index([ownerId])
 }

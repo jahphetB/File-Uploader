@@ -9,12 +9,13 @@ Cloud Storage is a personal file-storage app. Upload documents and images, organ
 ## Features
 
 - Create an account, log in and log out.
-- Keep files private to your account.
+- Keep files private unless you share a link.
 - Upload PDF, JPEG, PNG and TXT files, up to **10 MB per file**.
 - Create, rename and delete folders. Deleting a folder keeps its files in **Unfiled**.
 - Browse all your files or open a folder to see its contents.
 - Preview a selected file before uploading, or a saved file before downloading.
 - View each file's original name, size and upload time.
+- Share an individual file or folder with a unique, read-only link that expires after 1, 7 or 30 days.
 - Switch between day and night mode, with your preference saved in the browser.
 - Use a responsive layout with an account menu on smaller screens.
 
@@ -28,6 +29,8 @@ The online app allows up to **100 MB per account**. Folders have one level. PDF 
 4. Open a saved file to see its details, preview it or download it.
 
 **My files** lists everything you own. Uploads made there are Unfiled; uploads made inside a folder belong to that folder. On phones and tablets, open the three-bar account menu to see your email or log out.
+
+To share something, open its file details or folder page and select **Share file** or **Share folder**. Choose an expiration, create the link and copy it. Anyone with the link can view, preview and download without an account. Folder links include files added to that folder later. Use **Stop sharing** to revoke access, or **Replace link** to invalidate the old URL and create a new one.
 
 ## How the app works
 
