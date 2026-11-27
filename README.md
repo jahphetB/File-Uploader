@@ -1,95 +1,99 @@
 # Cloud Storage
 
-Live: [https://cloud-storage.jahphet.workers.dev](https://cloud-storage.jahphet.workers.dev)
+[Use Cloud Storage online](https://cloud-storage.jahphet.workers.dev)
 
-Your files, accessible anywhere. A personal file-storage application for The Odin Project, with registration, Passport authentication, database sessions, folders, private uploads, file details, preview dialogs and authorized downloads.
+**Your files, accessible anywhere.**
 
-## Production architecture
+Cloud Storage is a personal file-storage app built for [The Odin Project](https://www.theodinproject.com/). Upload documents and images, organize them in folders, preview their contents and download them from your phone or computer.
 
-The public application runs on Cloudflare Workers Free, D1 and a private R2 Standard bucket. Express 5, EJS, Passport, express-session, Prisma 7 and the Prisma session store remain in use. The Worker reuses the existing routers, controllers, validators and views; deployment-specific implementations live in `workers/application` and `workers/compatibility`.
+## Features
 
-EJS templates are compiled during the build, avoiding runtime code generation. A separate SQLite Prisma schema generates the D1 client without replacing the local PostgreSQL client. Repositories resolve their Prisma client from the current request context. Downloads stream from private R2 after checking the file ID and owner.
+- Create an account, log in and log out.
+- Keep files private to your account.
+- Upload PDF, JPEG, PNG and TXT files, up to **10 MB per file**.
+- Create, rename and delete folders. Deleting a folder keeps its files in **Unfiled**.
+- Browse all your files or open a folder to see its contents.
+- Preview a selected file before uploading, or a saved file before downloading.
+- View each file's original name, size and upload time.
+- Switch between day and night mode, with your preference saved in the browser.
+- Use a responsive layout with an account menu on smaller screens.
 
-New accounts use scrypt with N=16384, r=8, p=5. Existing Argon2id hashes are preserved and verified using bundled WebAssembly. Passwords remain 6–128 characters. Sessions last 24 hours and use the `file-uploader.sid` cookie with Secure, HttpOnly and SameSite=Lax. Keep `SESSION_SECRET` unchanged across deployments. State-changing requests must match `APP_ORIGIN` through Origin or Referer.
+The online app allows up to **100 MB per account**. Folders have one level. PDF previews use your browser's PDF viewer; text previews show the first 100,000 bytes.
 
-## Files, folders and previews
+## Use it online
 
-- My files lists all owned files; uploads from that page are Unfiled. Folder pages list and upload files within the owned folder.
-- Folder names are trimmed, 1–80 characters, and may repeat. Folders have one level. Deleting a folder keeps its files as Unfiled.
-- Uploads accept one PDF, JPEG, PNG or TXT file, up to **10,000,000 bytes**. Validation checks the extension and client-reported MIME type; it does not verify file contents.
-- File details show the original filename, byte size and upload time. Every details, preview and download request checks ownership. R2 has no public domain or unprotected file route.
-- Preview selected files before uploading, or stored files before downloading, in a near-full-screen dialog. Close with the button, Escape or backdrop. Text is rendered as plain text, limited to the first 100,000 bytes. PDF rendering depends on the browser's viewer, with a separate open-preview link.
-- At widths up to 1024 px, the account menu contains the signed-in email and logout button. Night/Day mode persists in browser storage and initially follows the device preference.
+1. Open [Cloud Storage](https://cloud-storage.jahphet.workers.dev) and create an account.
+2. Log in and open **My files** to upload a file, or **My folders** to create a folder first.
+3. Choose a file and use **Preview selected file** if you want to review it before uploading.
+4. Open a saved file to see its details, preview it or download it.
 
-Upload reservations enforce 100,000,000 bytes per user and 500,000,000 bytes across the application. Metadata failures trigger object cleanup after reconciliation. A six-hour scheduled task expires sessions and rate counters and reconciles stale upload reservations. Uncertain cleanup retains a reservation for recovery. Folder deletion uses an atomic D1 batch to move files to Unfiled before removing the folder.
+**My files** lists everything you own. Uploads made there are Unfiled; uploads made inside a folder belong to that folder. On phones and tablets, open the three-bar account menu to see your email or log out.
 
-## Free-plan limits
+## How the app works
 
-The application has daily shared request limits: 20 registrations, 3,000 login attempts, 100 uploads and 10,000 other dynamic requests. Per-IP ten-minute limits are 10, 60, 20 and 300 respectively. At most two buffered upload, authentication or preview requests run concurrently per isolate. Request limits return 429; storage limits return 413.
-
-Workers Free documents 100,000 requests/day and **10 ms CPU per invocation**. Successful live authentication samples exceeded 10 ms. Cloudflare allowed those requests during verification, but can terminate sustained CPU-heavy work; Free-plan authentication reliability remains a limitation. Password parameters were not weakened to fit the limit. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/).
-
-D1 Free includes 5 million rows read/day, 100,000 rows written/day and 5 GB total account storage. R2 Standard includes 10 GB-month storage, 1 million Class A operations and 10 million Class B operations monthly, with free egress. These allowances are shared across the account. R2 bills overages; application quotas reduce usage but are not a billing cap or a guarantee of a zero invoice. No Workers Paid upgrade was selected. See [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [R2 pricing](https://developers.cloudflare.com/r2/pricing/).
-
-## Build and deploy
-
-Use Node 22.13.0 or a compatible Node 22 release. Commands below work in PowerShell. Wrangler is pinned in the lockfile.
-
-```powershell
-npm.cmd ci
-npm.cmd run build:worker
-npx.cmd wrangler login
-npx.cmd wrangler d1 migrations apply cloud-storage --remote --config workers/application/wrangler.jsonc
-npx.cmd wrangler secret put SESSION_SECRET --config workers/application/wrangler.jsonc
-npm.cmd run worker:deploy
+```mermaid
+flowchart TB
+	you["You<br/>Phone, tablet or computer"]
+	app["Cloud Storage<br/>Checks who can access each file"]
+	records["App records<br/>Accounts, folders and file details"]
+	files["Private file storage<br/>Your documents and images"]
+	you <-->|"Upload, preview and download"| app
+	app <-->|"Find your account and files"| records
+	app <-->|"Save or retrieve a file"| files
 ```
 
-Enter secrets only at Wrangler's prompt or through the Cloudflare dashboard. On subsequent deployments, retain the existing session secret and skip the secret command. Apply pending migrations without resetting D1. The checked-in configuration identifies this deployment's D1 database and R2 bucket; another account must create its own resources and update those identifiers.
+The app keeps information about your files separate from the files themselves. When you open a preview or download, it checks that the file belongs to your account before sending its contents to your browser.
 
-`workers/application/wrangler.jsonc` configures the HTTPS origin, D1 `DB` binding, R2 `FILES` binding, static assets and six-hour cleanup schedule. `/healthz` checks D1 and returns a generic status. Production needs no PostgreSQL or Supabase credentials. `MAINTENANCE=true` closes the app during controlled maintenance. The temporary `DEPLOYMENT_TOKEN` used for release verification is removed remotely afterward; internal verification routes then return 404.
+## Run locally
 
-The Worker development command retains production HTTPS origin and secure-cookie settings. Use the Node application below for normal local HTTP browser development.
+You will need **Node.js 22.13 or a later Node 22 release**, npm and PostgreSQL. The commands below work in Windows PowerShell.
 
-## Existing data and rollback
-
-The release copied **2 users, 1 folder and 5 files** from the existing PostgreSQL/Supabase application. IDs, original password hashes, ownership, folder associations, names, sizes and timestamps were preserved. Each private R2 copy was downloaded and compared with its backup using SHA-256. D1 stores the provider, bucket, object key and stable `r2://` reference; expiring URLs are not stored as permanent locations.
-
-Source PostgreSQL records and Supabase objects were left unchanged. Protected backups are in ignored `output/cloudflare-backup-*` directories. They contain account hashes and source session data: keep them private and out of commits or public hosting. Source sessions are backed up but not imported; sign in again on the new hostname. Subsequent public writes belong to D1/R2 and are not synchronized back to the old app.
-
-The migration helper takes a read-only snapshot, copies and verifies objects, and imports metadata without resetting tables. It refuses changed source data, conflicting destination records or different object bytes, and can resume an interrupted apply. Final exact-count verification deliberately rejects unrelated new destination records; run it before accepting destination writes.
+### 1. Get the app
 
 ```powershell
-node --experimental-strip-types --env-file=.env scripts/migrateToCloudflare.js --backup
-node --experimental-strip-types --env-file=.env scripts/migrateToCloudflare.js --apply output/PRIVATE_BACKUP_DIRECTORY
-node --experimental-strip-types --env-file=.env scripts/migrateToCloudflare.js --verify output/PRIVATE_BACKUP_DIRECTORY
+git clone https://github.com/jahphetB/File-Uploader.git
+Set-Location File-Uploader
+npm.cmd ci
+Copy-Item .env.example .env
 ```
 
-## Local Node/PostgreSQL application
+### 2. Configure it
 
-The original app remains available for local development and rollback. Create `.env` from `.env.example`, configure local PostgreSQL, a session secret and `APP_ORIGIN=http://localhost:3000`, then run:
+Create an empty PostgreSQL database. In `.env`, set:
+
+- `DATABASE_URL` to your database connection string, including your database username and password.
+- `SESSION_SECRET` to a long random value. Generate one locally with the command below and copy the result into `.env`.
+- `APP_ORIGIN=http://localhost:3000` and `PORT=3000`.
+- `STORAGE_PROVIDER=local` to keep uploaded files on your computer.
 
 ```powershell
-npm.cmd ci
-npx.cmd prisma generate
-npx.cmd prisma migrate deploy
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Keep `.env` private. Supabase settings are optional and are not needed for local disk storage.
+
+### 3. Prepare the database and start
+
+```powershell
+npm.cmd run build
+npm.cmd run db:deploy
 npm.cmd run dev
 ```
 
-Prisma generates the PostgreSQL client into `src/generated/prisma` with TypeScript imports. Existing Node scripts retain `--experimental-strip-types`. Local uploads stay outside `public`, in ignored `uploads/`. Set `STORAGE_PROVIDER=supabase` to use the retained private Supabase integration; its credentials stay in `.env`. The `storage:check`, `storage:migrate` and `storage:verify` npm scripts remain available for that implementation. Cloudflare production does not depend on it.
+Open [http://localhost:3000](http://localhost:3000). Local uploads are stored in `uploads/`, outside the public website directory. Keep that directory and your database to retain your local files and accounts.
 
-## Verification
+## Built with
 
-```powershell
-node --test tests/passwordService.test.js tests/workerPasswordService.test.js tests/workerViews.test.js tests/workerTraceSummary.test.js tests/workerLegacyPassword.test.js
-git diff --check
-```
+JavaScript, Express 5, EJS, Passport, express-session, Prisma 7, Multer and custom CSS. The online app runs on Cloudflare Workers with D1 for app records and private R2 storage for files. Local development uses Node.js, PostgreSQL and disk storage.
 
-PostgreSQL integration suites require `TEST_DATABASE_URL` pointing to a migrated disposable database. Run them sequentially because they share the local upload directory:
+## Development commands
 
-```powershell
-node --experimental-strip-types --test --test-concurrency=1
-```
+| Command | Purpose |
+| --- | --- |
+| `npm.cmd run dev` | Run the local app with automatic restarts |
+| `npm.cmd start` | Run the local app |
+| `npm.cmd run build` | Generate the PostgreSQL database client |
+| `npm.cmd run build:worker` | Generate the Cloudflare client and bundle views and assets |
+| `npm.cmd test` | Run automated checks |
 
-Release verification includes the application route suite, exact 10 MB boundary, invalid uploads, forced metadata failure and cleanup, direct cross-user requests, folder deletion racing an upload, quotas, legacy password login, secure cookies, logout, and session/file persistence across a real redeployment. Public browser checks cover registration, login/logout, responsive account controls, saved themes, all four selected-file previews and a stored-file preview/download. Redacted observations are recorded in `workers/application/verification.json`.
-
-`scripts/verifyWorkerApplication.js` and `scripts/verifyWorkerPersistence.js` require temporary deployment access and create only synthetic `@cloud-storage-test.invalid` accounts. Raw traces and browser artifacts stay in ignored `output/`. `scripts/summarizeWorkerCompatibility.js` produces a metrics-only trace summary without headers, cookies or bodies.
+Run `npm.cmd run build:worker` before testing to include the compiled Worker views and password checks. Database integration tests require `TEST_DATABASE_URL` pointing to a separate, migrated test database. The test command runs suites sequentially.
