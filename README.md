@@ -167,3 +167,50 @@ The password candidate is PBKDF2-HMAC-SHA256 with 600,000 iterations, a random 1
 The installed D1 adapter warns that Prisma transactions execute as individual queries, so the PostgreSQL `FOR UPDATE` folder-deletion transaction cannot be carried over. Full application adaptation must use appropriate D1 atomic batches or database constraints and test concurrent upload/deletion. The probe uses only single-record writes and has no folder mutation routes. Session-store timers are disabled with `checkPeriod: 0`; expiry is checked on reads, with scheduled pruning to be added during full adaptation. [Prisma 7 D1 guide](https://www.prisma.io/docs/guides/v7/deployment/cloudflare-d1) · [D1 atomic batches](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)
 
 R2 Standard includes free allowances, with billable usage beyond them. Before public release, implement upload/storage quotas, request-rate controls and usage alerts with conservative headroom. These application controls do not constitute a provider-enforced billing cap. Leave R2 public access disabled. Do not upgrade Workers or enable paid services as part of this checkpoint.
+
+## Deployment reference and readiness
+
+The two reference applications returned HTTP 200 on November 27, 2026. Their source deployments were reviewed before preparing this workflow.
+
+| Reference | Verified deployment pattern | Database |
+| --- | --- | --- |
+| [Inventory application](https://inventory-application.jahphet.workers.dev/) · [source](https://github.com/jahphetB/Inventory-application) | Express on Workers, EJS 7 compiled at build time, static assets, a public workers.dev address | PostgreSQL through Hyperdrive |
+| [Original message board](https://message-board.jahphet.workers.dev/) · [source](https://github.com/jahphetB/message-board) | Express through `httpServerHandler`, EJS 3 compiled at build time, static assets, a public workers.dev address | PostgreSQL through a request-scoped `pg` pool |
+
+The original message board is a separate repository and Worker from `message-board-auth`. Its deployment has no Passport authentication or file-storage integration. The inventory repository's local Worker and Wrangler configuration matched its public main branch at inspection. Cloud Storage follows their Express/rendering/assets approach while retaining the approved D1/R2 migration direction. Existing reference applications and their resources are unchanged.
+
+These PowerShell commands validate the prepared bundle and inspect deployment prerequisites. The readiness command is read-only and writes a safe report to ignored `output/cloudflare-readiness.json`.
+
+```powershell
+npm.cmd run build:worker:compat
+npm.cmd run worker:compat:check -- --offline
+npm.cmd run worker:compat:bundle
+npm.cmd run worker:compat:check
+```
+
+The offline check validates configuration and required build files. The online check additionally checks R2 access, the target bucket and D1 binding. A nonzero result means prerequisites are missing. It does not create resources, alter a subscription, upload secrets or deploy code. Local secrets are checked for file presence only. Remote secrets and deployed authentication CPU remain separate verification steps.
+
+Before remote preparation, confirm Workers Free in the account dashboard and activate R2. Once the plan is confirmed, record that confirmation only in the current PowerShell process.
+
+```powershell
+$env:WORKERS_FREE_CONFIRMED = 'true'
+```
+
+After account setup, create the isolated compatibility resources using the installed Wrangler commands below. These commands must target only the compatibility resources. Reruns should reuse existing resources, so inspect the readiness report first.
+
+```powershell
+npx.cmd wrangler d1 create cloud-storage-compat --config workers/compatibility/wrangler.jsonc --update-config=false
+npx.cmd wrangler r2 bucket create cloud-storage-compat --storage-class Standard --config workers/compatibility/wrangler.jsonc --update-config=false
+```
+
+Copy the newly returned D1 UUID into the existing `DB` binding's `database_id` in `workers/compatibility/wrangler.jsonc`. Keep the bucket private, with its public development URL disabled and no public custom domain. Recheck readiness, then apply the isolated migration, upload the two generated test secrets and deploy.
+
+```powershell
+npm.cmd run worker:compat:check
+npx.cmd wrangler d1 migrations apply cloud-storage-compat --remote --config workers/compatibility/wrangler.jsonc
+npx.cmd wrangler secret bulk workers/compatibility/.dev.vars --config workers/compatibility/wrangler.jsonc
+npx.cmd wrangler deploy --config workers/compatibility/wrangler.jsonc
+npm.cmd run worker:compat:verify -- https://cloud-storage-compat.jahphet.workers.dev
+```
+
+This address is an isolated test target until deployment and verification actually succeed. Record real registration/login invocation CPU metrics from Cloudflare Workers Logs, including failed invocations. Request duration and bundle size are insufficient evidence. Finish this live compatibility checkpoint before adapting the remaining application or migrating existing data. The final full application will receive its own verified public address.
