@@ -160,9 +160,9 @@ $env:WORKER_PROBE_APP_ORIGIN = 'https://cloud-storage-compat.jahphet.workers.dev
 npm.cmd run worker:compat:verify -- http://localhost:8787
 ```
 
-The remote D1 ID is deliberately unset until a separate test database is created. Remote deployment also requires R2 activation, a private test bucket and the two secrets. Confirm Workers Free in the dashboard before creating the deployment. The isolated probe is not the publicly verified application. Local verification passed all listed flows and synthetic cleanup. Actual deployed CPU measurements and remote verification are still pending; the account API reported that R2 needs activation, and the current OAuth login cannot read billing subscriptions.
+The isolated D1 database and private R2 Standard bucket have been created, and the D1 binding is configured. Cloudflare confirmed Workers Free when rejecting a configurable CPU limit with API code 100328; Free uses its fixed limit. The isolated probe is not the full application. Local and live functional checks passed. Actual deployed CPU measurements exceeded the published Free allowance, as recorded below. The probe token has been removed after cleanup, so test endpoints return 404 until the test secrets are restored deliberately.
 
-The password candidate is PBKDF2-HMAC-SHA256 with 600,000 iterations, a random 16-byte salt and a 32-byte derived key. Passing local tests is insufficient: deployed registration and login invocation CPU metrics must pass Workers Free's limit before adoption. No existing Argon2 hash has been changed. A proposed credential-preserving transition is a local tool that verifies each existing password against its Argon2 hash and creates the new hash using that same password in memory. This needs no password disclosure in chat. Hashes cannot be converted directly without the password. A reset would need explicit approval.
+The current password candidate is native scrypt with N=16384, r=8, p=5, a random 16-byte salt and a 32-byte derived key, using one of [OWASP's recommended parameter sets](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). The earlier PBKDF2-HMAC-SHA256 candidate passed locally but was rejected by the deployed runtime because its 600,000 iterations exceed Cloudflare's 100,000-iteration implementation cap. The scrypt candidate passed live authentication, but its CPU measurements do not fit the Free allowance. No existing Argon2 hash has been changed. A proposed credential-preserving transition is a local tool that verifies each existing password against its Argon2 hash and creates the new hash using that same password in memory. This needs no password disclosure in chat. Hashes cannot be converted directly without the password. A reset would need explicit approval.
 
 The installed D1 adapter warns that Prisma transactions execute as individual queries, so the PostgreSQL `FOR UPDATE` folder-deletion transaction cannot be carried over. Full application adaptation must use appropriate D1 atomic batches or database constraints and test concurrent upload/deletion. The probe uses only single-record writes and has no folder mutation routes. Session-store timers are disabled with `checkPeriod: 0`; expiry is checked on reads, with scheduled pruning to be added during full adaptation. [Prisma 7 D1 guide](https://www.prisma.io/docs/guides/v7/deployment/cloudflare-d1) · [D1 atomic batches](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)
 
@@ -213,4 +213,27 @@ npx.cmd wrangler deploy --config workers/compatibility/wrangler.jsonc
 npm.cmd run worker:compat:verify -- https://cloud-storage-compat.jahphet.workers.dev
 ```
 
-This address is an isolated test target until deployment and verification actually succeed. Record real registration/login invocation CPU metrics from Cloudflare Workers Logs, including failed invocations. Request duration and bundle size are insufficient evidence. Finish this live compatibility checkpoint before adapting the remaining application or migrating existing data. The final full application will receive its own verified public address.
+This address belongs to the isolated compatibility harness. Record real registration/login invocation CPU metrics from Cloudflare Workers Logs, including failed invocations. Request duration and bundle size are insufficient evidence. Review the live compatibility result before adapting the remaining application or migrating existing data. The final full application will receive its own verified public address.
+
+## Live compatibility result
+
+The isolated Worker was deployed on November 27, 2026. Version `be0a670d-8179-4128-8799-9c5affb4df6f` passed the live verification command, including original EJS rendering/assets, registration, Passport login, D1 session restoration, expiry, logout, private R2 upload, byte-identical attachment download, and direct cross-user rejection. Synthetic cleanup succeeded. A separate remote query confirmed zero users, sessions, files and folders afterward. R2's managed public domain was disabled and there were no custom domains.
+
+Cloudflare's live traces reported the following CPU times for the scrypt candidate, independently of network/request duration:
+
+| Request | CPU samples | HTTP result |
+| --- | --- | --- |
+| Registration | 263 ms, 162 ms | Both 303 |
+| Login | 244 ms, 200 ms | Both 302 |
+| Small file upload | 29 ms | 201 |
+| Owned download | 23 ms | 200 |
+
+All sampled authentication requests exceeded Workers Free's documented 10 ms CPU allowance. Cloudflare returned successful responses and no CPU termination occurred in this test. Its documented occasional CPU flexibility does not establish reliable suitability for this workload. The checkpoint therefore establishes functional compatibility, with Free-plan CPU suitability unresolved. [Cloudflare CPU limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)
+
+The redacted observations and cleanup evidence are committed in `workers/compatibility/verification.json`. Headers, cookies, request bodies and application log messages are excluded. To summarize a future trace capture safely, use:
+
+```powershell
+node scripts/summarizeWorkerCompatibility.js output/compatibility-tail.jsonl DEPLOYED_VERSION_ID
+```
+
+The temporary probe access secret was removed after verification and the former credential now receives 404. Existing PostgreSQL users, Argon2 hashes and source uploads remain unchanged. The original database and storage services remain available for rollback. Full application migration, data transfer, redeployment persistence, idle checks and final public verification remain unfinished. Moving this measured workload to Workers Paid would require explicit approval; its minimum subscription is $5/month with possible additional usage charges. [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)

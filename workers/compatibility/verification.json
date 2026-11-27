@@ -1,0 +1,204 @@
+{
+	"recordedAt": "2026-11-27T19:21:39.982Z",
+	"testOrigin": "https://cloud-storage-compat.jahphet.workers.dev",
+	"planEvidence": {
+		"plan": "Workers Free",
+		"apiCode": 100328,
+		"message": "Cloudflare rejected configurable CPU limits because this account is on Free."
+	},
+	"passwordCandidate": {
+		"algorithm": "scrypt",
+		"N": 16384,
+		"r": 8,
+		"p": 5,
+		"saltBytes": 16,
+		"derivedKeyBytes": 32
+	},
+	"functionalChecks": {
+		"renderingAndAssets": "passed",
+		"registrationAndLogin": "passed",
+		"databaseSessionRestoration": "passed",
+		"expiryAndLogout": "passed",
+		"privateR2UploadAndDownload": "passed",
+		"downloadByteComparison": "passed",
+		"crossUserDownloadRejection": "passed",
+		"syntheticCleanup": "passed"
+	},
+	"cleanupDatabaseCounts": {
+		"users": 0,
+		"sessions": 0,
+		"files": 0,
+		"folders": 0
+	},
+	"previousCandidate": {
+		"algorithm": "PBKDF2-HMAC-SHA256",
+		"iterations": 600000,
+		"result": "Rejected by deployed runtime: iteration counts above 100000 are not supported."
+	},
+	"worker": "cloud-storage-compat",
+	"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+	"cpuBudgetMs": 10,
+	"authenticationSamples": 4,
+	"authenticationWithinBudget": false,
+	"observations": [
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/",
+			"status": 404,
+			"outcome": "ok",
+			"cpuTimeMs": 0,
+			"wallTimeMs": 1
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/",
+			"status": 404,
+			"outcome": "ok",
+			"cpuTimeMs": 0,
+			"wallTimeMs": 0
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/",
+			"status": 200,
+			"outcome": "ok",
+			"cpuTimeMs": 11,
+			"wallTimeMs": 11
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/styles/global.css",
+			"status": 200,
+			"outcome": "ok",
+			"cpuTimeMs": 0,
+			"wallTimeMs": 12
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/register",
+			"status": 303,
+			"outcome": "ok",
+			"cpuTimeMs": 263,
+			"wallTimeMs": 380
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/login",
+			"status": 302,
+			"outcome": "ok",
+			"cpuTimeMs": 244,
+			"wallTimeMs": 501
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/files",
+			"status": 200,
+			"outcome": "ok",
+			"cpuTimeMs": 34,
+			"wallTimeMs": 219
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/files",
+			"status": 201,
+			"outcome": "ok",
+			"cpuTimeMs": 29,
+			"wallTimeMs": 597
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/files/REDACTED/download",
+			"status": 200,
+			"outcome": "ok",
+			"cpuTimeMs": 23,
+			"wallTimeMs": 343
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/register",
+			"status": 303,
+			"outcome": "ok",
+			"cpuTimeMs": 162,
+			"wallTimeMs": 219
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/login",
+			"status": 302,
+			"outcome": "ok",
+			"cpuTimeMs": 200,
+			"wallTimeMs": 438
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/files/REDACTED/download",
+			"status": 404,
+			"outcome": "ok",
+			"cpuTimeMs": 22,
+			"wallTimeMs": 201
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/__probe/expire",
+			"status": 204,
+			"outcome": "ok",
+			"cpuTimeMs": 17,
+			"wallTimeMs": 91
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/files",
+			"status": 303,
+			"outcome": "ok",
+			"cpuTimeMs": 8,
+			"wallTimeMs": 99
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/logout",
+			"status": 303,
+			"outcome": "ok",
+			"cpuTimeMs": 15,
+			"wallTimeMs": 221
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "GET",
+			"route": "/files",
+			"status": 303,
+			"outcome": "ok",
+			"cpuTimeMs": 6,
+			"wallTimeMs": 42
+		},
+		{
+			"versionId": "be0a670d-8179-4128-8799-9c5affb4df6f",
+			"method": "POST",
+			"route": "/__probe/cleanup",
+			"status": 200,
+			"outcome": "ok",
+			"cpuTimeMs": 17,
+			"wallTimeMs": 612
+		}
+	],
+	"conclusion": "Functional checks passed, but all four measured authentication requests exceeded the documented 10 ms Workers Free CPU budget. No CPU termination occurred in this test. This does not establish reliable Free-plan suitability.",
+	"probeAccessClosed": true,
+	"r2Privacy": {
+		"publicDevelopmentUrlEnabled": false,
+		"customDomains": 0
+	}
+}

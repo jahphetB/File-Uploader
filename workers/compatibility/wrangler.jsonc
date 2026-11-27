@@ -20,7 +20,7 @@
 	"d1_databases": [{
 		"binding": "DB",
 		"database_name": "cloud-storage-compat",
-		"database_id": "REPLACE_DATABASE_ID",
+		"database_id": "8ebd2427-cbfb-4315-b419-2799dddba947",
 		"migrations_dir": "./migrations"
 	}],
 	"r2_buckets": [{ "binding": "FILES", "bucket_name": "cloud-storage-compat" }]
