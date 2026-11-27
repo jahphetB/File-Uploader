@@ -89,6 +89,8 @@ The configured private Supabase bucket passed live verification, including rejec
 
 ## Production preparation
 
+The approved public target is now Workers Free, D1 and private R2 Standard. The Node configuration below remains a reference for the working local application and rollback. Cloudflare compatibility verification is isolated from the existing database and files.
+
 The runtime is pinned to the tested Node 22.13.0 release through `.node-version`, with Node 22 bounds in `package.json`. The build generates the Prisma client at its existing output path. Production startup validates HTTPS and cloud-storage settings, runs pending migrations with `prisma migrate deploy`, and starts the Express server on `0.0.0.0` using the host's `PORT`.
 
 Use these commands in the Node host's build and start settings.
@@ -133,18 +135,35 @@ node --experimental-strip-types --env-file=.env.production scripts/startProducti
 
 ## Deployment status
 
-Public deployment is pending. The Node host and production PostgreSQL connection still need selection and configuration. Linux build behavior, actual host proxy settings, production data transfer, live HTTPS sessions and persistence across redeployments require verification on the selected provider. The verified public URL will be placed directly below this README's title after deployment.
+Public deployment is pending. The approved target is Cloudflare Workers Free, D1 and private R2 Standard. An isolated compatibility harness is under `workers/compatibility`. It reuses the current Passport configuration, authentication routes, controllers, validators and EJS source views through test-only module aliases. The current Node/PostgreSQL application is still the working application. Its database, accounts and stored objects have not been migrated or reset. A verified application URL will be placed directly below this README's title after full deployment verification.
 
-Hosting offers were checked on November 26, 2026. Prices below are USD, with account eligibility and any taxes checked before signup.
+## Cloudflare compatibility checkpoint
 
-| Node host | Entry option | Relevant tradeoff |
-| --- | --- | --- |
-| [Northflank](https://northflank.com/pricing) | Sandbox is free, with up to $20/month of resources | Advertises always-on services. Requires a valid payment method. Confirm the Sandbox allocation and billing controls in the account before creating resources. |
-| [Render](https://render.com/docs/free) | Free web service | Sleeps after 15 minutes idle, with about a minute to wake. Unusually high service-initiated traffic to an external database or object storage can cause suspension. |
-| [Railway](https://docs.railway.com/pricing/plans) | Free includes $1/month usage. Hobby has a $5/month minimum including $5 usage | Free stops when the allowance is exhausted. Hobby bills usage above its allowance. Our two-minute session-cleanup queries may prevent Free services from sleeping under its outbound-activity rule. [Free plan details](https://docs.railway.com/pricing/free-plan) |
-| [Koyeb](https://www.koyeb.com/docs/reference/instances) | One free 512 MB, 0.1 vCPU service | Sleeps after one hour idle. Its billing FAQ requires a card and describes Pro as the default signup selection, with a prorated charge. Confirm the selected plan before submitting billing information. [Billing FAQ](https://www.koyeb.com/docs/faqs/pricing) |
-| [Fly.io](https://docs.fly.io/about/free-plan) | $5/month usage credit with a card | More deployment configuration. Exhausting the credit automatically switches to paid usage and bills the entire month from the first cent. |
+The D1 adapter is pinned to the installed Prisma version, 7.10.1. Wrangler is pinned to 4.168.0. The separate SQLite schema generates a Cloudflare client without replacing the PostgreSQL client. EJS 7 templates are compiled at build time using `Template.source`, explicit locals and escaped output, so rendering needs no runtime code generation. Existing CSS and browser scripts are copied as Worker assets.
 
-Northflank Sandbox is the first option to evaluate for an always-on portfolio deployment, subject to its account and billing terms. Render Free remains a straightforward option if its idle wake-up delay is acceptable. No hosting account, paid service or remote deployment has been created by this preparation.
+Run these commands from the repository root in PowerShell.
 
-Using the existing Supabase project for both PostgreSQL and private Storage avoids another provider account. Its [Free plan](https://supabase.com/pricing) includes a 500 MB database and 1 GB of file storage, but pauses after a week of inactivity. These free offerings suit a small portfolio demonstration and have availability and usage limits that must be accepted before launch.
+```powershell
+node scripts/prepareWorkerCompatibility.js
+npm.cmd run build:worker:compat
+node --test tests/passwordService.test.js tests/workerPasswordService.test.js tests/workerViews.test.js
+npx.cmd wrangler d1 migrations apply cloud-storage-compat --local --config workers/compatibility/wrangler.jsonc
+npm.cmd run worker:compat:dev
+```
+
+The preparation command generates two secrets in an ignored `.dev.vars` file and retains them on reruns. The harness returns 404 unless a request supplies its probe token. Test accounts must use the reserved `@worker-probe.invalid` domain. The verification command checks rendering, assets, registration, Passport/D1 sessions, expiry, logout, an R2 upload/download byte comparison and direct cross-user access, then removes its synthetic records and objects.
+
+For local verification in another terminal, use the configured HTTPS origin to exercise the production cookie behavior through simulated forwarding.
+
+```powershell
+$env:WORKER_PROBE_APP_ORIGIN = 'https://cloud-storage-compat.jahphet.workers.dev'
+npm.cmd run worker:compat:verify -- http://localhost:8787
+```
+
+The remote D1 ID is deliberately unset until a separate test database is created. Remote deployment also requires R2 activation, a private test bucket and the two secrets. Confirm Workers Free in the dashboard before creating the deployment. The isolated probe is not the publicly verified application. Local verification passed all listed flows and synthetic cleanup. Actual deployed CPU measurements and remote verification are still pending; the account API reported that R2 needs activation, and the current OAuth login cannot read billing subscriptions.
+
+The password candidate is PBKDF2-HMAC-SHA256 with 600,000 iterations, a random 16-byte salt and a 32-byte derived key. Passing local tests is insufficient: deployed registration and login invocation CPU metrics must pass Workers Free's limit before adoption. No existing Argon2 hash has been changed. A proposed credential-preserving transition is a local tool that verifies each existing password against its Argon2 hash and creates the new hash using that same password in memory. This needs no password disclosure in chat. Hashes cannot be converted directly without the password. A reset would need explicit approval.
+
+The installed D1 adapter warns that Prisma transactions execute as individual queries, so the PostgreSQL `FOR UPDATE` folder-deletion transaction cannot be carried over. Full application adaptation must use appropriate D1 atomic batches or database constraints and test concurrent upload/deletion. The probe uses only single-record writes and has no folder mutation routes. Session-store timers are disabled with `checkPeriod: 0`; expiry is checked on reads, with scheduled pruning to be added during full adaptation. [Prisma 7 D1 guide](https://www.prisma.io/docs/guides/v7/deployment/cloudflare-d1) · [D1 atomic batches](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)
+
+R2 Standard includes free allowances, with billable usage beyond them. Before public release, implement upload/storage quotas, request-rate controls and usage alerts with conservative headroom. These application controls do not constitute a provider-enforced billing cap. Leave R2 public access disabled. Do not upgrade Workers or enable paid services as part of this checkpoint.

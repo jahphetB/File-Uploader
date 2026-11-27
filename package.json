@@ -8,6 +8,9 @@
   "scripts": {
     "test": "node --test",
     "build": "prisma generate",
+    "build:worker:compat": "prisma generate --config prisma.d1.config.js && node scripts/buildWorkerCompatibility.js",
+    "worker:compat:dev": "wrangler dev --config workers/compatibility/wrangler.jsonc",
+    "worker:compat:verify": "node --env-file=workers/compatibility/.dev.vars scripts/verifyWorkerCompatibility.js",
     "db:deploy": "prisma migrate deploy",
     "start:production": "node --experimental-strip-types --env-file-if-exists=.env scripts/startProduction.js",
     "dev": "node --experimental-strip-types --watch --env-file=.env src/server.js",
@@ -30,6 +33,7 @@
   "homepage": "https://github.com/jahphetB/File-Uploader#readme",
   "description": "",
   "dependencies": {
+    "@prisma/adapter-d1": "7.10.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@quixo3/prisma-session-store": "^3.1.21",
@@ -47,6 +51,7 @@
   },
   "type": "module",
   "devDependencies": {
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "wrangler": "4.168.0"
   }
 }

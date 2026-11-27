@@ -1,0 +1,27 @@
+{
+	"name": "cloud-storage-compat",
+	"main": "worker.js",
+	"compatibility_date": "2026-11-26",
+	"workers_dev": true,
+	"preview_urls": false,
+	"minify": true,
+	"build": { "command": "npm run build:worker:compat" },
+	"alias": {
+		"../db/prisma.js": "./database.js",
+		"./passwordService.js": "./passwordService.js",
+		"../middleware/sessionMiddleware.js": "./sessionMiddleware.js"
+	},
+	"assets": { "directory": "./assets", "binding": "ASSETS", "run_worker_first": true },
+	"observability": { "enabled": true, "head_sampling_rate": 1 },
+	"vars": {
+		"NODE_ENV": "production",
+		"APP_ORIGIN": "https://cloud-storage-compat.jahphet.workers.dev"
+	},
+	"d1_databases": [{
+		"binding": "DB",
+		"database_name": "cloud-storage-compat",
+		"database_id": "REPLACE_DATABASE_ID",
+		"migrations_dir": "./migrations"
+	}],
+	"r2_buckets": [{ "binding": "FILES", "bucket_name": "cloud-storage-compat" }]
+}

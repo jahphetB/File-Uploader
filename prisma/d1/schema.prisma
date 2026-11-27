@@ -1,0 +1,62 @@
+// Isolated D1 compatibility schema. PostgreSQL remains unchanged until migration.
+generator client {
+	provider = "prisma-client"
+	output = "../../src/generated/d1"
+	moduleFormat = "esm"
+	importFileExtension = "ts"
+	runtime = "cloudflare"
+}
+
+datasource db {
+	provider = "sqlite"
+}
+
+model User {
+	id String @id @default(uuid())
+	email String @unique
+	passwordHash String
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+	files File[]
+	folders Folder[]
+}
+
+model Session {
+	id String @id
+	sid String @unique
+	data String
+	expiresAt DateTime
+
+	@@index([expiresAt])
+}
+
+model File {
+	id String @id @default(uuid())
+	originalName String
+	storageKey String @unique
+	storageProvider String @default("R2")
+	storageBucket String?
+	storageUrl String?
+	mimeType String
+	size Int
+	createdAt DateTime @default(now())
+	ownerId String
+	owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+	folderId String?
+	folder Folder? @relation(fields: [folderId], references: [id], onDelete: Restrict)
+
+	@@index([ownerId, createdAt])
+	@@index([ownerId, folderId, createdAt])
+}
+
+model Folder {
+	id String @id @default(uuid())
+	name String
+	createdAt DateTime @default(now())
+	updatedAt DateTime @updatedAt
+	ownerId String
+	owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+	files File[]
+
+	@@index([ownerId, name])
+}
