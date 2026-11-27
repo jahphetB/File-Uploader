@@ -19,7 +19,7 @@
 	"assets": { "directory": "./assets", "binding": "ASSETS", "run_worker_first": true },
 	"observability": { "enabled": true, "head_sampling_rate": 0.1 },
 	"triggers": { "crons": ["0 */6 * * *"] },
-	"vars": { "NODE_ENV": "production", "APP_ORIGIN": "https://cloud-storage.jahphet.workers.dev", "MAINTENANCE": "true" },
+	"vars": { "NODE_ENV": "production", "APP_ORIGIN": "https://cloud-storage.jahphet.workers.dev", "MAINTENANCE": "false" },
 	"d1_databases": [{ "binding": "DB", "database_name": "cloud-storage", "database_id": "37bf4e4e-95e1-4852-bb8c-6396f4f9f164", "migrations_dir": "./migrations" }],
 	"r2_buckets": [{ "binding": "FILES", "bucket_name": "cloud-storage" }]
 }

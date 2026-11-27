@@ -1,2 +1,3 @@
 SESSION_SECRET=GENERATE_LOCALLY
+# Temporary release verification only; remove remotely after release checks.
 DEPLOYMENT_TOKEN=GENERATE_LOCALLY
