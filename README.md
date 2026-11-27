@@ -4,7 +4,7 @@
 
 **Your files, accessible anywhere.**
 
-Cloud Storage is a personal file-storage app built. Upload documents and images, organize them in folders, preview their contents and download them from your phone or computer.
+Cloud Storage is a personal file-storage app. Upload documents and images, organize them in folders, preview their contents and download them from your phone or computer.
 
 ## Features
 
