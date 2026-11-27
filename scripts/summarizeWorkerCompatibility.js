@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-export function summarizeTraces(source, versionId) {
+export function summarizeTraces(source, versionId, scriptName = "cloud-storage-compat") {
 	const events = [];
 	let start = -1, depth = 0, quoted = false, escaped = false;
 	for (let index = 0; index < source.length; index++) {
@@ -24,7 +24,7 @@ export function summarizeTraces(source, versionId) {
 			start = -1;
 		}
 	}
-	const observations = events.filter((event) => event.scriptName === "cloud-storage-compat"
+	const observations = events.filter((event) => event.scriptName === scriptName
 		&& (!versionId || event.scriptVersion?.id === versionId)).map((event) => ({
 		versionId: event.scriptVersion?.id,
 		method: event.event?.request?.method,
@@ -36,7 +36,7 @@ export function summarizeTraces(source, versionId) {
 	}));
 	const authentication = observations.filter((event) => event.method === "POST" && ["/register", "/login"].includes(event.route));
 	return {
-		worker: "cloud-storage-compat", versionId, cpuBudgetMs: 10,
+		worker: scriptName, versionId, cpuBudgetMs: 10,
 		authenticationSamples: authentication.length,
 		authenticationWithinBudget: authentication.length > 0 && authentication.every((event) =>
 			event.cpuTimeMs !== null && event.cpuTimeMs <= 10 && event.outcome === "ok" && event.status < 400),
@@ -47,7 +47,8 @@ export function summarizeTraces(source, versionId) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	const buffer = await readFile(process.argv[2] ?? "output/compatibility-tail.jsonl");
 	const source = buffer[0] === 255 && buffer[1] === 254 ? buffer.toString("utf16le") : buffer.toString("utf8");
-	const report = summarizeTraces(source, process.argv[3]);
-	await writeFile("output/compatibility-cpu-report.json", JSON.stringify(report, null, "\t") + "\n");
+	const scriptName = process.argv[4] ?? "cloud-storage-compat";
+	const report = summarizeTraces(source, process.argv[3] === "all" ? undefined : process.argv[3], scriptName);
+	await writeFile(scriptName === "cloud-storage-compat" ? "output/compatibility-cpu-report.json" : "output/application-cpu-report.json", JSON.stringify(report, null, "\t") + "\n");
 	console.log(JSON.stringify(report, null, "\t"));
 }

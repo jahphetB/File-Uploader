@@ -1,0 +1,25 @@
+{
+	"name": "cloud-storage",
+	"main": "worker.js",
+	"compatibility_date": "2026-11-26",
+	"workers_dev": true,
+	"preview_urls": false,
+	"minify": true,
+	"build": { "command": "npm run build:worker" },
+	"alias": {
+		"../db/prisma.js": "../compatibility/database.js",
+		"./passwordService.js": "./passwordService.js",
+		"../middleware/sessionMiddleware.js": "../compatibility/sessionMiddleware.js",
+		"../middleware/uploadMiddleware.js": "./uploadMiddleware.js",
+		"../services/fileService.js": "./fileService.js",
+		"../repositories/folderRepository.js": "./folderRepository.js",
+		"../config/storage.js": "./storage.js",
+		"../services/cloudStorageService.js": "./cloudStorageService.js"
+	},
+	"assets": { "directory": "./assets", "binding": "ASSETS", "run_worker_first": true },
+	"observability": { "enabled": true, "head_sampling_rate": 0.1 },
+	"triggers": { "crons": ["0 */6 * * *"] },
+	"vars": { "NODE_ENV": "production", "APP_ORIGIN": "https://cloud-storage.jahphet.workers.dev", "MAINTENANCE": "true" },
+	"d1_databases": [{ "binding": "DB", "database_name": "cloud-storage", "database_id": "37bf4e4e-95e1-4852-bb8c-6396f4f9f164", "migrations_dir": "./migrations" }],
+	"r2_buckets": [{ "binding": "FILES", "bucket_name": "cloud-storage" }]
+}

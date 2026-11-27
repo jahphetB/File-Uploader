@@ -13,3 +13,5 @@ output/
 /src/generated/d1/
 /workers/compatibility/generated/
 /workers/compatibility/assets/
+/workers/application/assets/
+/workers/application/generated/
