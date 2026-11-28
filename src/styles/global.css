@@ -57,6 +57,9 @@
 .app-body {
 	margin: 0;
 	line-height: 1.6;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
 }
 a {
 	color: var(--green);
@@ -144,6 +147,25 @@ a:hover {
 	color: var(--danger);
 }
 
+.about-page { max-width: 48rem; }
+.about-label { color: var(--muted); font-size: 0.9rem; }
+.about-section { margin-block: 2rem; }
+.about-description { color: var(--muted); }
+.app-footer { margin-top: auto; border-top: 1px solid var(--border); background: var(--surface); }
+.footer-content {
+	width: min(100% - 3rem, 76rem);
+	margin-inline: auto;
+	padding-block: 1.5rem;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.75rem 2rem;
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+.footer-copyright { margin: 0; }
+.footer-developer { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .home-main {
 	padding-block: 2rem;
 }
@@ -165,4 +187,5 @@ a:hover {
 	.home-main {
 		padding-block: 0.5rem;
 	}
+	.footer-content { width: calc(100% - 2rem); }
 }

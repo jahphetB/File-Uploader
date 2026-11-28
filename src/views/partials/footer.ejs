@@ -1,0 +1,10 @@
+<footer id="app-footer" class="app-footer">
+	<div id="footer-content" class="footer-content">
+		<p id="footer-copyright" class="footer-copyright">&copy; <%= new Date().getFullYear() %> Cloud Storage</p>
+		<div id="footer-developer" class="footer-developer">
+			<span id="footer-developer-label" class="footer-label">Developed by</span>
+			<a id="footer-github-link" class="footer-link" href="https://github.com/jahphetB" target="_blank" rel="noopener noreferrer">jahphetB on GitHub</a>
+		</div>
+	</div>
+</footer>
+<% if (currentUser) { %><%- include("share-dialog") %><% } %>

@@ -8,7 +8,9 @@
 	document.addEventListener("DOMContentLoaded", () => {
 		const toggle = document.getElementById("theme-toggle");
 		const updateToggle = () => {
-			toggle.textContent = dark ? "Day mode" : "Night mode";
+			const label = dark ? "Switch to day mode" : "Switch to night mode";
+			toggle.setAttribute("aria-label", label);
+			toggle.title = label;
 			toggle.setAttribute("aria-pressed", String(dark));
 		};
 		if (toggle) {

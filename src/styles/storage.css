@@ -118,6 +118,36 @@
 .share-url {
 	font-size: 0.85rem;
 }
+.share-dialog {
+	width: min(94vw, 42rem);
+	max-width: 94vw;
+	max-height: 92dvh;
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: 0.8rem;
+	background: var(--surface);
+	color: var(--text);
+	overflow: auto;
+}
+.share-dialog::backdrop { background: rgb(15 30 25 / 70%); }
+.share-dialog-active { overflow: hidden; }
+.share-dialog-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1rem 1.25rem;
+	position: sticky;
+	top: 0;
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	z-index: 1;
+}
+.share-dialog-title { margin: 0; }
+.share-dialog-content { padding: 0 1.25rem 1.25rem; }
+.share-dialog-status { padding: 0.75rem 1.25rem; }
+.share-dialog-content .share-panel { padding: 0; border: 0; }
+.share-dialog-content .share-form { margin-bottom: 0.25rem; }
 
 @media (max-width: 48rem) {
 	.storage-layout {

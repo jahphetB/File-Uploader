@@ -8,7 +8,7 @@
 		<main tabindex="-1" id="folder-main" class="page-shell folder-page">
 			<h1 id="folder-title" class="page-title"><%= folder.name %></h1>
 			<a id="folder-rename-link" class="page-link folder-toolbar" href="/folders/<%= folder.id %>/edit">Rename folder</a>
-			<a id="folder-share-link" class="button folder-toolbar" href="/folders/<%= folder.id %>/share">Share folder</a>
+			<a id="folder-share-link" class="button folder-toolbar" href="/folders/<%= folder.id %>/share" data-share-dialog data-share-title="Share folder" aria-haspopup="dialog" aria-controls="share-dialog">Share folder</a>
 
 			<div id="storage-layout" class="storage-layout">
 				<%- include("../files/upload-form") %>
@@ -29,5 +29,6 @@
 				Back to folders
 			</a>
 		</main>
+		<%- include("../partials/footer") %>
 	</body>
 </html>

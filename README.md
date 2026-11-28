@@ -30,7 +30,7 @@ The online app allows up to **100 MB per account**. Folders have one level. PDF 
 
 **My files** lists everything you own. Uploads made there are Unfiled; uploads made inside a folder belong to that folder. On phones and tablets, open the three-bar account menu to see your email or log out.
 
-To share something, open its file details or folder page and select **Share file** or **Share folder**. Choose an expiration, create the link and copy it. Anyone with the link can view, preview and download without an account. Folder links include files added to that folder later. Use **Stop sharing** to revoke access, or **Replace link** to invalidate the old URL and create a new one.
+To share something, open its file details or folder page and select **Share file** or **Share folder**. A popup lets you choose an expiration, create the link and copy it without leaving the page. Anyone with the link can view, preview and download without an account. Folder links include files added to that folder later. Use **Stop sharing** to revoke access, or **Replace link** to invalidate the old URL and create a new one.
 
 ## How the app works
 

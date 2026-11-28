@@ -64,6 +64,12 @@ export async function verifySharing({ base, origin, headers = {}, expireLink, ac
 	}
 	for (const days of ["0", "31", "forever", ""]) assert.equal((await post(fileSettings, owner, { days })).status, 400);
 	assert.equal((await post(fileSettings, owner, [["days", "1"], ["days", "7"]])).status, 400);
+	const fragment = await request(fileSettings, owner, { headers: { "X-Share-Dialog": "1" } });
+	assert.equal(fragment.status, 200);
+	const fragmentHtml = await fragment.text();
+	assert.match(fragmentHtml, /id="share-settings"/);
+	assert.doesNotMatch(fragmentHtml, /<!DOCTYPE|<html/i);
+	assert.equal((await request(fileSettings, other, { headers: { "X-Share-Dialog": "1" } })).status, 404);
 	passed.push("only owners can create, view, replace or revoke links; source-origin and duration validation");
 	let fileLink;
 	for (const days of ["1", "7", "30"]) {
@@ -120,7 +126,9 @@ export async function verifySharing({ base, origin, headers = {}, expireLink, ac
 	fileLink = await link(fileSettings, owner);
 	assert.equal((await post(fileSettings + "/revoke", other, {})).status, 404);
 	assert.equal((await request(fileLink)).status, 200);
-	assert.equal((await post(fileSettings + "/revoke", owner, {})).status, 303);
+	const revoked = await request(fileSettings + "/revoke", owner, { method: "POST", headers: { origin, "X-Share-Dialog": "1" }, body: new URLSearchParams() });
+	assert.equal(revoked.status, 200);
+	assert.match(await revoked.text(), /id="share-inactive"/);
 	await unavailable([fileLink, fileLink + "/download", fileLink + "/preview"]);
 	passed.push("only the owner can revoke a file link; revocation immediately blocks all public routes");
 	return passed;

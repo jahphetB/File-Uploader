@@ -13,8 +13,9 @@ function action(req) {
 
 export async function showShareSettings(req, res, { status = 200, error = null } = {}) {
 	res.set({ "Cache-Control": "no-store", "Referrer-Policy": "same-origin" });
+	res.vary("X-Share-Dialog");
 	const shareLink = await getOwnedShare(target(req));
-	return res.status(status).render("shares/manage", {
+	return res.status(status).render(req.get("X-Share-Dialog") === "1" ? "shares/settings" : "shares/manage", {
 		title: req.ownedFile ? "Share file" : "Share folder",
 		itemName: req.ownedFile?.originalName ?? req.folder.name,
 		itemType: req.ownedFile ? "file" : "folder",
@@ -25,11 +26,13 @@ export async function showShareSettings(req, res, { status = 200, error = null }
 export async function submitShare(req, res) {
 	if (!validationResult(req).isEmpty()) return showShareSettings(req, res, { status: 400, error: "Choose 1, 7 or 30 days." });
 	await createShare(target(req), Number(matchedData(req).days));
+	if (req.get("X-Share-Dialog") === "1") return showShareSettings(req, res);
 	return res.redirect(303, action(req));
 }
 
 export async function submitRevokeShare(req, res) {
 	await revokeShare(target(req));
+	if (req.get("X-Share-Dialog") === "1") return showShareSettings(req, res);
 	return res.redirect(303, action(req));
 }
 

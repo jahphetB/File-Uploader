@@ -1,0 +1,32 @@
+<section id="share-settings" class="share-panel" aria-labelledby="share-settings-title">
+	<p id="share-item-name" class="page-description"><%= itemName %></p>
+	<h2 id="share-settings-title" class="section-title">Share with a link</h2>
+	<p id="share-permission-hint" class="form-hint">Anyone with the link can preview and download this <%= itemType %><%= itemType === "folder" ? "'s files, including files added later" : "" %>. They cannot upload, rename or delete anything.</p>
+	<% if (error) { %><p id="share-error" class="form-error" role="alert"><%= error %></p><% } %>
+	<% if (shareLink) { %>
+		<div id="share-current" class="share-current">
+			<label id="share-url-label" class="form-label" for="share-url">Share link</label>
+			<input id="share-url" class="form-input share-url" type="text" value="<%= shareUrl %>" readonly aria-describedby="share-expiry">
+			<button id="share-copy" class="button" type="button" hidden>Copy link</button>
+			<p id="share-copy-status" class="form-hint" role="status"></p>
+			<p id="share-expiry" class="form-hint">Expires <time id="share-expiry-time" class="share-expiry-time" datetime="<%= shareLink.expiresAt.toISOString() %>"><%= shareLink.expiresAt.toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "long" }) %></time>.</p>
+			<form id="share-revoke-form" class="share-revoke-form" method="post" action="<%= shareAction %>/revoke">
+				<button id="share-revoke" class="button button-danger" type="submit">Stop sharing</button>
+			</form>
+		</div>
+	<% } else { %>
+		<p id="share-inactive" class="empty-state">There is no active share link for this <%= itemType %>.</p>
+	<% } %>
+	<form id="share-create-form" class="share-form" method="post" action="<%= shareAction %>">
+		<div id="share-duration-field" class="form-field">
+			<label id="share-duration-label" class="form-label" for="share-duration">Link expires after</label>
+			<select id="share-duration" class="form-input" name="days" required>
+				<option class="share-duration-option" value="1">1 day</option>
+				<option class="share-duration-option" value="7" selected>7 days</option>
+				<option class="share-duration-option" value="30">30 days</option>
+			</select>
+		</div>
+		<% if (shareLink) { %><p id="share-replace-hint" class="form-hint">Replacing the link immediately stops the previous link from working.</p><% } %>
+		<button id="share-create" class="button button-primary" type="submit"><%= shareLink ? "Replace link" : "Create share link" %></button>
+	</form>
+</section>

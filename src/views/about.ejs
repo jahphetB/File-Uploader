@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head><%- include("partials/head") %></head>
+	<body id="about-body" class="app-body about-body">
+		<%- include("partials/header", { active: "about", mainId: "about-main" }) %>
+		<main tabindex="-1" id="about-main" class="page-shell about-page">
+			<p id="about-label" class="about-label">Your files, accessible anywhere.</p>
+			<h1 id="about-title" class="page-title">About Cloud Storage</h1>
+			<p id="about-introduction" class="home-description">A simple place to keep your documents and images, organize them, and share just what you choose.</p>
+			<section id="about-features" class="about-section" aria-labelledby="about-features-title">
+				<h2 id="about-features-title" class="section-title">Keep, organize and share</h2>
+				<p class="about-description">Upload PDF, JPEG, PNG and TXT files, keep them in folders, preview their contents, and download them from your phone or computer. Your files stay private unless you create a share link.</p>
+				<p class="about-description">Share an individual file or a folder with a read-only link. Choose an expiration of 1, 7 or 30 days, and stop sharing whenever you want. Recipients can preview and download without creating an account.</p>
+			</section>
+			<section id="about-developer" class="about-section" aria-labelledby="about-developer-title">
+				<h2 id="about-developer-title" class="section-title">Made by jahphetB</h2>
+				<p class="about-description">Cloud Storage was developed by <a id="about-github-link" class="about-link" href="https://github.com/jahphetB" target="_blank" rel="noopener noreferrer">jahphetB</a> as part of The Odin Project. It brings account access, private file storage and sharing together in a responsive app, with day and night themes.</p>
+			</section>
+			<a id="about-start-link" class="button button-primary" href="<%= currentUser ? '/files' : '/register' %>"><%= currentUser ? 'Open my files' : 'Get started' %></a>
+		</main>
+		<%- include("partials/footer") %>
+	</body>
+</html>
