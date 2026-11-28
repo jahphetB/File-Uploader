@@ -155,7 +155,7 @@ a:hover {
 .footer-content {
 	width: min(100% - 3rem, 76rem);
 	margin-inline: auto;
-	padding-block: 1.5rem;
+	padding-block: 0.25rem;
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: space-between;
